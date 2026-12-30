@@ -1,6 +1,6 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { SectionKicker } from "./section-kicker";
 import { CONTACT_EMAIL, whatsappUrl } from "./contact";
+import { ProspectForm } from "./prospect-form";
 
 export function Pricing() {
   return (
@@ -30,13 +30,7 @@ export function Pricing() {
             Gratis durante el piloto: ligas y torneos sin límite, sin
             tarjeta ni compromiso.
           </span>
-          <a
-            href="#precio"
-            className="cta mt-7 inline-flex min-h-[50px] items-center gap-3 rounded-full bg-amber px-6 font-bold text-amber-ink"
-          >
-            Apartar mi lugar
-            <ArrowRight aria-hidden weight="bold" size={18} />
-          </a>
+          <ProspectForm />
         </div>
         <div className="flex flex-col items-start gap-5 rounded-2xl bg-white p-8">
           <strong className="text-[22px]">Después del piloto</strong>
@@ -49,6 +43,10 @@ export function Pricing() {
           </span>
         </div>
       </div>
+      <p className="mt-4 text-sm text-zinc-600">
+        Precios de referencia: pueden ajustarse mientras validamos el
+        piloto con los primeros organizadores.
+      </p>
       <p className="mt-8 max-w-[640px] text-lg text-zinc-700">
         ¿Tu liga necesita algo distinto, o te interesa tener el sistema
         integrado a tu propia página? Lo hacemos a la medida —{" "}
