@@ -83,14 +83,9 @@ describe("Conflictos de horario en partidos (RF-033 y decisión de negocio 6)", 
     const d = await createRegistration(admin, tournament!.id, "sched-field-d");
     createdUserIds.push(d.userId);
 
-    const { data: venue } = await admin
-      .from("venues")
-      .insert({ organization_id: org!.id, name: `Venue ${Date.now()}` })
-      .select("id")
-      .single();
     const { data: field } = await admin
       .from("fields")
-      .insert({ venue_id: venue!.id, name: "Cancha 1" })
+      .insert({ organization_id: org!.id, name: "Cancha 1", field_type: "fut7" })
       .select("id")
       .single();
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { FIELD_TYPE_LABELS } from "@/lib/scheduling/labels";
 import { createClient } from "@/lib/supabase/server";
 
 import { CreateMatchdayForm } from "./create-matchday-form";
@@ -66,7 +67,7 @@ export default async function JornadasPage({
 
   const [
     { data: registrations },
-    { data: venues },
+    { data: fields },
     { data: refereeMembers },
     { data: matchdays },
     { data: matches },
@@ -77,8 +78,8 @@ export default async function JornadasPage({
       .eq("tournament_id", tournament.id)
       .not("status", "in", "(rechazada,cancelada)"),
     supabase
-      .from("venues")
-      .select("fields(id, name)")
+      .from("fields")
+      .select("id, name, field_type")
       .eq("organization_id", tournament.organization_id),
     supabase
       .from("organization_members")
@@ -109,10 +110,12 @@ export default async function JornadasPage({
     teamOptions.map((option) => [option.id, option.label]),
   );
 
-  const fieldOptions = (venues ?? []).flatMap(
-    (venue) =>
-      (venue.fields ?? []) as { id: string; name: string }[],
-  ).map((field) => ({ id: field.id, label: field.name }));
+  const fieldOptions = (fields ?? []).map((field) => ({
+    id: field.id,
+    label: field.field_type
+      ? `${field.name} (${FIELD_TYPE_LABELS[field.field_type as keyof typeof FIELD_TYPE_LABELS]})`
+      : field.name,
+  }));
   const fieldNameById = new Map(
     fieldOptions.map((option) => [option.id, option.label]),
   );

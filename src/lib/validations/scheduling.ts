@@ -14,13 +14,13 @@ const optionalUuid = z.preprocess(
   z.string().uuid().optional(),
 );
 
-export const venueSchema = z.object({
-  name: z.string().trim().min(2, "Ingresa el nombre de la instalación."),
-  address: optionalText,
-});
+export const FIELD_TYPE_OPTIONS = ["fut5", "fut7", "fut9", "fut11"] as const;
 
 export const fieldSchema = z.object({
   name: z.string().trim().min(1, "Ingresa el nombre de la cancha."),
+  fieldType: z.enum(FIELD_TYPE_OPTIONS, {
+    error: "Selecciona el formato de la cancha.",
+  }),
 });
 
 export const matchdaySchema = z.object({
@@ -57,7 +57,6 @@ export const MATCH_STATUS_OPTIONS = [
   "cancelado",
 ] as const;
 
-export type VenueInput = z.infer<typeof venueSchema>;
 export type FieldInput = z.infer<typeof fieldSchema>;
 export type MatchdayInput = z.infer<typeof matchdaySchema>;
 export type MatchInput = z.infer<typeof matchSchema>;
