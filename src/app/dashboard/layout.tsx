@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { signOut } from "@/app/(auth)/actions";
+import { roleLabel } from "@/lib/auth/roles";
+import { createClient } from "@/lib/supabase/server";
+
+export const instant = false;
+
+export default async function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { data: membership } = await supabase
+    .from("organization_members")
+    .select("role, organizations(name)")
+    .eq("user_id", user.id)
+    .limit(1)
+    .maybeSingle();
+
+  if (!membership) {
+    redirect("/registro");
+  }
+
+  // El cliente sin tipos generados de la BD infiere las relaciones embebidas
+  // como arreglo; en runtime, organization_members -> organizations es
+  // *-a-uno y PostgREST sí entrega un objeto único.
+  const organization = membership.organizations as unknown as {
+    name: string;
+  } | null;
+
+  return (
+    <div className="min-h-screen bg-[var(--color-surface)]">
+      <header className="flex items-center justify-between border-b border-black/10 bg-white px-6 py-4">
+        <div>
+          <p className="font-display text-lg text-[var(--color-forest)]">
+            {organization?.name}
+          </p>
+          <p className="text-xs tracking-wide text-[var(--foreground)]/60 uppercase">
+            {roleLabel(membership.role)}
+          </p>
+        </div>
+        <nav className="flex items-center gap-4 text-sm">
+          <Link href="/dashboard">Resumen</Link>
+          <Link href="/dashboard/miembros">Miembros</Link>
+          <form action={signOut}>
+            <button type="submit" className="underline">
+              Cerrar sesión
+            </button>
+          </form>
+        </nav>
+      </header>
+      <main className="mx-auto max-w-4xl px-6 py-10">{children}</main>
+    </div>
+  );
+}
