@@ -55,6 +55,7 @@ export default async function DashboardLayout({
           <Link href="/dashboard">Resumen</Link>
           <Link href="/dashboard/temporadas">Temporadas</Link>
           <Link href="/dashboard/torneos">Torneos</Link>
+          <Link href="/dashboard/canchas">Canchas</Link>
           <Link href="/dashboard/miembros">Miembros</Link>
           <form action={signOut}>
             <button type="submit" className="underline">

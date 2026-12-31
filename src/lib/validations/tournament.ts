@@ -37,6 +37,11 @@ const optionalUuid = z.preprocess(
   z.string().uuid().optional(),
 );
 
+const checkboxBoolean = z.preprocess(
+  (value) => value === "on" || value === true,
+  z.boolean(),
+);
+
 export const SEX_OPTIONS = ["varonil", "femenil", "mixto"] as const;
 export const LEVEL_OPTIONS = [
   "bajo",
@@ -78,6 +83,7 @@ export const tournamentFormSchema = z.object({
   additionalRules: optionalText,
   registrationFee: optionalNonNegativeNumber,
   registrationInstructions: optionalText,
+  useHeadToHeadTiebreaker: checkboxBoolean,
 });
 
 export const createTournamentSchema = tournamentFormSchema;

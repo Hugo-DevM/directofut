@@ -92,6 +92,56 @@ describe("Aislamiento de inscripciones entre capitanes", () => {
   });
 });
 
+describe("Visibilidad del nombre de equipo para la organización que lo recibe", () => {
+  it("una organización ve el nombre del equipo inscrito, pero no el de un equipo sin relación con ella", async () => {
+    const admin = adminClient();
+
+    const owner = await createSignedInTestUser("owner-reg-teamvis");
+    createdUserIds.push(owner.userId);
+    const { data: org } = await owner.client.rpc(
+      "create_organization_with_owner",
+      { org_name: `Org Reg TeamVis ${Date.now()}` },
+    );
+    createdOrgIds.push(org!.id);
+    const tournament = await createOpenTournament(org!.id, owner.userId);
+
+    const captain = await createSignedInTestUser("captain-reg-teamvis");
+    createdUserIds.push(captain.userId);
+    const { data: team } = await admin
+      .from("teams")
+      .insert({
+        name: `Equipo TeamVis ${Date.now()}`,
+        captain_id: captain.userId,
+      })
+      .select("id, name")
+      .single();
+
+    await captain.client.from("team_tournament_registrations").insert({
+      team_id: team!.id,
+      tournament_id: tournament.id,
+      requested_by: captain.userId,
+    });
+
+    const { data: seenByOwner } = await owner.client
+      .from("team_tournament_registrations")
+      .select("teams(name)")
+      .eq("tournament_id", tournament.id)
+      .single();
+    const ownerSeesTeam = seenByOwner?.teams as unknown as
+      | { name: string }
+      | null;
+    expect(ownerSeesTeam?.name).toBe(team!.name);
+
+    const otherCaptain = await createSignedInTestUser("captain-reg-teamvis-2");
+    createdUserIds.push(otherCaptain.userId);
+    const { data: seenByUnrelatedCaptain } = await otherCaptain.client
+      .from("teams")
+      .select("id")
+      .eq("id", team!.id);
+    expect(seenByUnrelatedCaptain).toEqual([]);
+  });
+});
+
 describe("RF-006: permisos por rol sobre inscripciones y pagos", () => {
   it("un referee no puede aprobar/rechazar inscripciones (solo owner/manager)", async () => {
     const admin = adminClient();

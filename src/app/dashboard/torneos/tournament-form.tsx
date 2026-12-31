@@ -36,6 +36,7 @@ type TournamentDefaults = {
   additionalRules?: string;
   registrationFee?: number;
   registrationInstructions?: string;
+  useHeadToHeadTiebreaker?: boolean;
 };
 
 export function TournamentForm({
@@ -166,6 +167,16 @@ export function TournamentForm({
           defaultValue={(defaults?.pointsLoss ?? 0).toString()}
         />
       </div>
+
+      <label className="flex items-center gap-1.5 text-sm">
+        <input
+          type="checkbox"
+          name="useHeadToHeadTiebreaker"
+          defaultChecked={defaults?.useHeadToHeadTiebreaker ?? false}
+        />
+        Usar resultado entre equipos empatados como desempate (antes del
+        desempate final por nombre)
+      </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">

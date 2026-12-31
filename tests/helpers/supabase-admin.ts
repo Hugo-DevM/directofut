@@ -65,6 +65,11 @@ export async function createSignedInTestUser(
   });
 
   if (signInError) {
+    // El usuario ya quedó creado en Supabase aunque el login falle (p. ej.
+    // por el rate limit de auth); si no lo borramos aquí, queda huérfano en
+    // el proyecto real porque quien llama nunca recibe un userId que registrar
+    // para su propia limpieza en afterEach.
+    await admin.auth.admin.deleteUser(data.user.id);
     throw new Error(`No se pudo iniciar sesión de prueba: ${signInError.message}`);
   }
 

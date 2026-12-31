@@ -25,7 +25,7 @@ export default async function TorneoDetallePage({
   const { data: tournament } = await supabase
     .from("tournaments")
     .select(
-      "id, organization_id, name, slug, description, location, starts_on, ends_on, status, min_teams, max_teams, format, points_win, points_draw, points_loss, sex, level, age_min, age_max, additional_rules, registration_fee, registration_instructions, season_id",
+      "id, organization_id, name, slug, description, location, starts_on, ends_on, status, min_teams, max_teams, format, points_win, points_draw, points_loss, sex, level, age_min, age_max, additional_rules, registration_fee, registration_instructions, season_id, use_head_to_head_tiebreaker",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -77,6 +77,18 @@ export default async function TorneoDetallePage({
             >
               Inscripciones
             </Link>
+            <Link
+              href={`/dashboard/torneos/${tournament.slug}/jornadas`}
+              className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
+            >
+              Jornadas
+            </Link>
+            <Link
+              href={`/dashboard/torneos/${tournament.slug}/tabla`}
+              className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
+            >
+              Tabla
+            </Link>
             <StatusActions
               tournamentId={tournament.id}
               slug={tournament.slug}
@@ -112,6 +124,7 @@ export default async function TorneoDetallePage({
             registrationFee: tournament.registration_fee ?? undefined,
             registrationInstructions:
               tournament.registration_instructions ?? undefined,
+            useHeadToHeadTiebreaker: tournament.use_head_to_head_tiebreaker,
           }}
         />
       ) : null}

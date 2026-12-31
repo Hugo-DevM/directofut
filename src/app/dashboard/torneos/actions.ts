@@ -29,6 +29,7 @@ function parseTournamentFormData(formData: FormData) {
     additionalRules: formData.get("additionalRules"),
     registrationFee: formData.get("registrationFee"),
     registrationInstructions: formData.get("registrationInstructions"),
+    useHeadToHeadTiebreaker: formData.get("useHeadToHeadTiebreaker"),
   });
 }
 
@@ -71,6 +72,7 @@ export async function createTournament(
       additional_rules: d.additionalRules ?? null,
       registration_fee: d.registrationFee ?? null,
       registration_instructions: d.registrationInstructions ?? null,
+      use_head_to_head_tiebreaker: d.useHeadToHeadTiebreaker,
     })
     .select("slug")
     .single();
@@ -120,6 +122,7 @@ export async function updateTournament(
       additional_rules: d.additionalRules ?? null,
       registration_fee: d.registrationFee ?? null,
       registration_instructions: d.registrationInstructions ?? null,
+      use_head_to_head_tiebreaker: d.useHeadToHeadTiebreaker,
     })
     .eq("id", tournamentId);
 
