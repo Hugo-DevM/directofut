@@ -25,5 +25,15 @@ export const matchGoalSchema = z.object({
   minute: optionalMinute,
 });
 
+export const matchCardSchema = z.object({
+  teamRegistrationId: z.string().uuid("Selecciona el equipo sancionado."),
+  playerId: optionalUuid,
+  cardType: z.enum(["amarilla", "roja"], {
+    message: "Selecciona el tipo de tarjeta.",
+  }),
+  minute: optionalMinute,
+});
+
 export type MatchResultInput = z.infer<typeof matchResultSchema>;
 export type MatchGoalInput = z.infer<typeof matchGoalSchema>;
+export type MatchCardInput = z.infer<typeof matchCardSchema>;

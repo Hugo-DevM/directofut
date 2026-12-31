@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 
+import { AddCardForm } from "./add-card-form";
 import { AddGoalForm } from "./add-goal-form";
 import { MatchResultForm } from "./match-result-form";
+import { RemoveCardButton } from "./remove-card-button";
 import { RemoveGoalButton } from "./remove-goal-button";
 
 export const instant = false;
@@ -85,7 +87,7 @@ export default async function MatchResultPage({
     );
   }
 
-  const [{ data: registrations }, { data: goals }, { data: history }] =
+  const [{ data: registrations }, { data: goals }, { data: cards }, { data: history }] =
     await Promise.all([
       supabase
         .from("team_tournament_registrations")
@@ -94,6 +96,13 @@ export default async function MatchResultPage({
       supabase
         .from("match_goals")
         .select("id, team_registration_id, player_id, minute, players(first_name, last_name)")
+        .eq("match_id", matchId)
+        .order("minute", { ascending: true }),
+      supabase
+        .from("match_cards")
+        .select(
+          "id, team_registration_id, player_id, card_type, minute, players(first_name, last_name)",
+        )
         .eq("match_id", matchId)
         .order("minute", { ascending: true }),
       supabase
@@ -209,6 +218,42 @@ export default async function MatchResultPage({
           ) : null}
         </ul>
         <AddGoalForm
+          matchId={matchId}
+          slug={slug}
+          teamOptions={teamOptions}
+          playersByRegistration={Object.fromEntries(playersByRegistration)}
+        />
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-lg text-[var(--color-forest)]">
+          Tarjetas
+        </h2>
+        <ul className="flex flex-col gap-2">
+          {(cards ?? []).map((card) => {
+            const player = card.players as unknown as PlayerRef;
+            return (
+              <li
+                key={card.id}
+                className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-2 text-sm"
+              >
+                <span>
+                  {card.card_type === "roja" ? "🟥" : "🟨"}{" "}
+                  {teamNameByRegistrationId.get(card.team_registration_id)} —{" "}
+                  {player ? `${player.first_name} ${player.last_name}` : "Sin identificar"}
+                  {card.minute !== null ? ` · min. ${card.minute}` : ""}
+                </span>
+                <RemoveCardButton cardId={card.id} matchId={matchId} slug={slug} />
+              </li>
+            );
+          })}
+          {(cards ?? []).length === 0 ? (
+            <li className="text-sm text-[var(--foreground)]/60">
+              Sin tarjetas registradas todavía.
+            </li>
+          ) : null}
+        </ul>
+        <AddCardForm
           matchId={matchId}
           slug={slug}
           teamOptions={teamOptions}
