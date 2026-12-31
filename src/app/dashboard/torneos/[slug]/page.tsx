@@ -59,7 +59,7 @@ export default async function TorneoDetallePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-2xl text-[var(--color-forest)]">
             {tournament.name}
@@ -71,7 +71,7 @@ export default async function TorneoDetallePage({
           </p>
         </div>
         {canManage ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/dashboard/torneos/${tournament.slug}/inscripciones`}
               className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"

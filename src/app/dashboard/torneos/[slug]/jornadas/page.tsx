@@ -163,25 +163,27 @@ export default async function JornadasPage({
             {field ? ` · ${field}` : ""}
             {referee ? ` · Árbitro: ${referee}` : ""} · {match.status}
           </p>
-          {canCaptureResult ? (
-            <Link
-              href={`/dashboard/torneos/${slug}/partidos/${match.id}`}
-              className="text-xs underline"
-            >
-              Capturar resultado
-            </Link>
-          ) : null}
-          {canManage ? (
-            <ShareMatchButton
-              slug={slug}
-              matchId={match.id}
-              tournamentName={tournamentName}
-              homeTeam={home ?? "Equipo sin nombre"}
-              awayTeam={away ?? "Equipo sin nombre"}
-              scheduledAt={match.scheduled_at}
-              fieldName={field ?? null}
-            />
-          ) : null}
+          <div className="flex flex-wrap items-center gap-3">
+            {canCaptureResult ? (
+              <Link
+                href={`/dashboard/torneos/${slug}/partidos/${match.id}`}
+                className="text-xs underline"
+              >
+                Capturar resultado
+              </Link>
+            ) : null}
+            {canManage ? (
+              <ShareMatchButton
+                slug={slug}
+                matchId={match.id}
+                tournamentName={tournamentName}
+                homeTeam={home ?? "Equipo sin nombre"}
+                awayTeam={away ?? "Equipo sin nombre"}
+                scheduledAt={match.scheduled_at}
+                fieldName={field ?? null}
+              />
+            ) : null}
+          </div>
           {canManage ? (
             <EditMatchForm
               matchId={match.id}

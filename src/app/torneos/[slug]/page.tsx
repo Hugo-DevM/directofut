@@ -15,7 +15,7 @@ import { computeStandings, computeTopScorers } from "@/lib/standings";
 
 export const instant = false;
 
-type OrganizationRef = { name: string } | null;
+type OrganizationRef = { name: string; slug: string } | null;
 type TeamRef = { id: string; teams: { name: string } | null };
 type PlayerRef = { id: string; first_name: string; last_name: string };
 type PublicMatchRow = {
@@ -40,7 +40,7 @@ export default async function TorneoPublicoPage({
   const { data: tournament } = await supabase
     .from("tournaments")
     .select(
-      "id, name, description, location, starts_on, ends_on, status, format, sex, level, age_min, age_max, additional_rules, registration_fee, registration_instructions, points_win, points_draw, points_loss, use_head_to_head_tiebreaker, organizations(name)",
+      "id, name, description, location, starts_on, ends_on, status, format, sex, level, age_min, age_max, additional_rules, registration_fee, registration_instructions, points_win, points_draw, points_loss, use_head_to_head_tiebreaker, organizations(name, slug)",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -188,7 +188,12 @@ export default async function TorneoPublicoPage({
           {tournament.name}
         </h1>
         <p className="mt-1 text-[var(--foreground)]/70">
-          {organization?.name} · {statusLabel(tournament.status)}
+          {organization ? (
+            <Link href={`/organizaciones/${organization.slug}`} className="underline">
+              {organization.name}
+            </Link>
+          ) : null}{" "}
+          · {statusLabel(tournament.status)}
         </p>
       </div>
 

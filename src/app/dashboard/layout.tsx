@@ -42,7 +42,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[var(--color-surface)]">
-      <header className="flex items-center justify-between border-b border-black/10 bg-white px-6 py-4">
+      <header className="flex flex-col gap-3 border-b border-black/10 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <p className="font-display text-lg text-[var(--color-forest)]">
             {organization?.name}
@@ -51,11 +51,12 @@ export default async function DashboardLayout({
             {roleLabel(membership.role)}
           </p>
         </div>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <Link href="/dashboard">Resumen</Link>
           <Link href="/dashboard/temporadas">Temporadas</Link>
           <Link href="/dashboard/torneos">Torneos</Link>
           <Link href="/dashboard/canchas">Canchas</Link>
+          <Link href="/dashboard/organizacion">Organización</Link>
           <Link href="/dashboard/miembros">Miembros</Link>
           {membership.role === "owner" ? (
             <Link href="/dashboard/auditoria">Auditoría</Link>
@@ -67,7 +68,7 @@ export default async function DashboardLayout({
           </form>
         </nav>
       </header>
-      <main className="mx-auto max-w-4xl px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">{children}</main>
     </div>
   );
 }
