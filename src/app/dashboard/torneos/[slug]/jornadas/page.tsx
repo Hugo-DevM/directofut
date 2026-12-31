@@ -8,6 +8,7 @@ import { CreateMatchForm } from "./create-match-form";
 import { EditMatchForm } from "./edit-match-form";
 import { GenerateScheduleButton } from "./generate-schedule-button";
 import { MatchStatusActions } from "./match-status-actions";
+import { ShareMatchButton } from "./share-match-button";
 
 export const instant = false;
 
@@ -50,6 +51,8 @@ export default async function JornadasPage({
   if (!tournament) {
     notFound();
   }
+
+  const tournamentName = tournament.name;
 
   const { data: ownMembership } = await supabase
     .from("organization_members")
@@ -167,6 +170,17 @@ export default async function JornadasPage({
             >
               Capturar resultado
             </Link>
+          ) : null}
+          {canManage ? (
+            <ShareMatchButton
+              slug={slug}
+              matchId={match.id}
+              tournamentName={tournamentName}
+              homeTeam={home ?? "Equipo sin nombre"}
+              awayTeam={away ?? "Equipo sin nombre"}
+              scheduledAt={match.scheduled_at}
+              fieldName={field ?? null}
+            />
           ) : null}
           {canManage ? (
             <EditMatchForm

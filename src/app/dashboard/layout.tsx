@@ -57,6 +57,9 @@ export default async function DashboardLayout({
           <Link href="/dashboard/torneos">Torneos</Link>
           <Link href="/dashboard/canchas">Canchas</Link>
           <Link href="/dashboard/miembros">Miembros</Link>
+          {membership.role === "owner" ? (
+            <Link href="/dashboard/auditoria">Auditoría</Link>
+          ) : null}
           <form action={signOut}>
             <button type="submit" className="underline">
               Cerrar sesión

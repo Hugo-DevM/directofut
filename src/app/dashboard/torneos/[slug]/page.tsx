@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { updateTournament } from "../actions";
 import { TournamentForm } from "../tournament-form";
+import { ShareTournamentButton } from "./share-tournament-button";
 import { StatusActions } from "./status-actions";
 
 export const instant = false;
@@ -95,6 +96,7 @@ export default async function TorneoDetallePage({
             >
               Arbitraje
             </Link>
+            <ShareTournamentButton slug={tournament.slug} name={tournament.name} />
             <StatusActions
               tournamentId={tournament.id}
               slug={tournament.slug}

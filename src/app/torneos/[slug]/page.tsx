@@ -156,7 +156,8 @@ export default async function TorneoPublicoPage({
     return (
       <li
         key={match.id}
-        className="flex flex-col gap-1 rounded-lg border border-black/10 bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+        id={match.id}
+        className="flex flex-col gap-1 rounded-lg border border-black/10 bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between scroll-mt-6"
       >
         <p className="font-medium">
           {home}
