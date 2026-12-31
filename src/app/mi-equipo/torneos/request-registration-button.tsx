@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
+
 import { requestRegistration } from "./actions";
 
 export function RequestRegistrationButton({
@@ -20,7 +22,7 @@ export function RequestRegistrationButton({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full bg-[var(--color-amber)] px-4 py-1.5 text-sm font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
+        className={BUTTON_PRIMARY}
       >
         {isPending ? "Enviando..." : "Solicitar inscripción"}
       </button>

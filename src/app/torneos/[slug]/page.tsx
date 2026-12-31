@@ -2,18 +2,28 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { RequestRegistrationButton } from "@/app/mi-equipo/torneos/request-registration-button";
+import { BackLink, Panel, Pill } from "@/components/dashboard/ui";
 import { registrationStatusLabel } from "@/lib/registrations/labels";
 import {
   FORMAT_LABELS,
   LEVEL_LABELS,
   SEX_LABELS,
   statusLabel,
+  statusTone,
 } from "@/lib/tournaments/labels";
 import { createClient } from "@/lib/supabase/server";
 import { canRequestRegistration } from "@/lib/validations/registration";
 import { computeStandings, computeTopScorers } from "@/lib/standings";
 
 export const instant = false;
+
+const MATCH_STATUS_LABELS: Record<string, string> = {
+  programado: "Programado",
+  confirmado: "Confirmado",
+  jugado: "Jugado",
+  suspendido: "Suspendido",
+  cancelado: "Cancelado",
+};
 
 type OrganizationRef = { name: string; slug: string } | null;
 type TeamRef = { id: string; teams: { name: string } | null };
@@ -157,20 +167,24 @@ export default async function TorneoPublicoPage({
       <li
         key={match.id}
         id={match.id}
-        className="flex flex-col gap-1 rounded-lg border border-black/10 bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between scroll-mt-6"
+        className="flex flex-col gap-1 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between scroll-mt-6"
       >
-        <p className="font-medium">
+        <p className="font-semibold text-forest">
           {home}
-          {match.home_score !== null && match.away_score !== null
-            ? ` ${match.home_score} - ${match.away_score} `
-            : " vs "}
+          {match.home_score !== null && match.away_score !== null ? (
+            <span className="mx-2 font-mono text-zinc-800">
+              {match.home_score} – {match.away_score}
+            </span>
+          ) : (
+            <span className="mx-2 font-normal text-zinc-400">vs</span>
+          )}
           {away}
         </p>
-        <p className="text-[var(--foreground)]/60">
+        <p className="text-zinc-500">
           {match.scheduled_at
             ? new Date(match.scheduled_at).toLocaleString("es-MX")
             : "Sin horario"}{" "}
-          · {match.status}
+          · {MATCH_STATUS_LABELS[match.status] ?? match.status}
         </p>
       </li>
     );
@@ -180,115 +194,120 @@ export default async function TorneoPublicoPage({
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-16">
-      <div>
-        <Link href="/torneos" className="text-sm underline">
-          ← Directorio de torneos
-        </Link>
-        <h1 className="mt-2 font-display text-3xl text-[var(--color-forest)]">
+      <div className="flex flex-col gap-2 rounded-2xl bg-forest px-6 py-6 text-white">
+        <BackLink href="/torneos">Directorio de torneos</BackLink>
+        <h1 className="font-display text-[clamp(26px,4vw,38px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
           {tournament.name}
         </h1>
-        <p className="mt-1 text-[var(--foreground)]/70">
+        <p className="flex flex-wrap items-center gap-2 text-sm text-[#d9eadf]">
           {organization ? (
-            <Link href={`/organizaciones/${organization.slug}`} className="underline">
+            <Link
+              href={`/organizaciones/${organization.slug}`}
+              className="font-semibold text-white underline underline-offset-4"
+            >
               {organization.name}
             </Link>
-          ) : null}{" "}
-          · {statusLabel(tournament.status)}
+          ) : null}
+          <Pill tone={statusTone(tournament.status)}>{statusLabel(tournament.status)}</Pill>
         </p>
       </div>
 
-      <dl className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <dt className="text-xs uppercase text-[var(--foreground)]/60">
-            Formato
-          </dt>
-          <dd>{FORMAT_LABELS[tournament.format as keyof typeof FORMAT_LABELS]}</dd>
-        </div>
-        <div>
-          <dt className="text-xs uppercase text-[var(--foreground)]/60">
-            Sexo / Nivel
-          </dt>
-          <dd>
-            {SEX_LABELS[tournament.sex as keyof typeof SEX_LABELS]} ·{" "}
-            {(tournament.level ?? [])
-              .map((level: string) => LEVEL_LABELS[level as keyof typeof LEVEL_LABELS])
-              .join(", ")}
-          </dd>
-        </div>
-        {tournament.location ? (
+      <Panel>
+        <dl className="grid gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-xs uppercase text-[var(--foreground)]/60">
-              Ubicación
+            <dt className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+              Formato
             </dt>
-            <dd>{tournament.location}</dd>
-          </div>
-        ) : null}
-        {tournament.starts_on ? (
-          <div>
-            <dt className="text-xs uppercase text-[var(--foreground)]/60">
-              Fechas
-            </dt>
-            <dd>
-              {tournament.starts_on}
-              {tournament.ends_on ? ` – ${tournament.ends_on}` : ""}
+            <dd className="text-forest">
+              {FORMAT_LABELS[tournament.format as keyof typeof FORMAT_LABELS]}
             </dd>
           </div>
-        ) : null}
-        {tournament.registration_fee ? (
           <div>
-            <dt className="text-xs uppercase text-[var(--foreground)]/60">
-              Cuota de inscripción
+            <dt className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+              Sexo / Nivel
             </dt>
-            <dd>${tournament.registration_fee}</dd>
-          </div>
-        ) : null}
-        {tournament.age_min || tournament.age_max ? (
-          <div>
-            <dt className="text-xs uppercase text-[var(--foreground)]/60">
-              Edad
-            </dt>
-            <dd>
-              {tournament.age_min ?? "?"} – {tournament.age_max ?? "?"} años
+            <dd className="text-forest">
+              {SEX_LABELS[tournament.sex as keyof typeof SEX_LABELS]} ·{" "}
+              {(tournament.level ?? [])
+                .map((level: string) => LEVEL_LABELS[level as keyof typeof LEVEL_LABELS])
+                .join(", ")}
             </dd>
           </div>
-        ) : null}
-      </dl>
+          {tournament.location ? (
+            <div>
+              <dt className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                Ubicación
+              </dt>
+              <dd className="text-forest">{tournament.location}</dd>
+            </div>
+          ) : null}
+          {tournament.starts_on ? (
+            <div>
+              <dt className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                Fechas
+              </dt>
+              <dd className="font-mono text-forest">
+                {tournament.starts_on}
+                {tournament.ends_on ? ` – ${tournament.ends_on}` : ""}
+              </dd>
+            </div>
+          ) : null}
+          {tournament.registration_fee ? (
+            <div>
+              <dt className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                Cuota de inscripción
+              </dt>
+              <dd className="font-mono text-forest">${tournament.registration_fee}</dd>
+            </div>
+          ) : null}
+          {tournament.age_min || tournament.age_max ? (
+            <div>
+              <dt className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                Edad
+              </dt>
+              <dd className="text-forest">
+                {tournament.age_min ?? "?"} – {tournament.age_max ?? "?"} años
+              </dd>
+            </div>
+          ) : null}
+        </dl>
 
-      {tournament.description ? (
-        <p className="text-[var(--foreground)]/80">{tournament.description}</p>
-      ) : null}
+        {tournament.description ? (
+          <p className="mt-4 text-zinc-700">{tournament.description}</p>
+        ) : null}
+      </Panel>
 
       {tournament.additional_rules ? (
-        <div className="rounded-xl border border-black/10 bg-[var(--color-surface)] p-4 text-sm">
-          <p className="font-medium">Reglas adicionales</p>
-          <p className="mt-1 text-[var(--foreground)]/80">
-            {tournament.additional_rules}
+        <Panel className="bg-surface">
+          <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+            Reglas adicionales
           </p>
-        </div>
+          <p className="mt-1 text-sm text-zinc-700">{tournament.additional_rules}</p>
+        </Panel>
       ) : null}
 
       {tournament.registration_instructions ? (
-        <div className="rounded-xl border border-black/10 bg-[var(--color-surface)] p-4 text-sm">
-          <p className="font-medium">Instrucciones de pago</p>
-          <p className="mt-1 text-[var(--foreground)]/80">
+        <Panel className="bg-surface">
+          <p className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+            Instrucciones de pago
+          </p>
+          <p className="mt-1 text-sm text-zinc-700">
             {tournament.registration_instructions}
           </p>
-        </div>
+        </Panel>
       ) : null}
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-display text-xl text-[var(--color-forest)]">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Calendario
         </h2>
         {!hasAnyMatch ? (
-          <p className="text-sm text-[var(--foreground)]/60">
-            Aún no hay partidos programados.
-          </p>
+          <p className="text-sm text-zinc-500">Aún no hay partidos programados.</p>
         ) : (
           <>
             {(matchdays ?? []).map((matchday) => (
               <div key={matchday.id} className="flex flex-col gap-2">
-                <h3 className="text-sm font-semibold text-[var(--foreground)]/80">
+                <h3 className="text-sm font-semibold text-zinc-600">
                   Jornada {matchday.number}
                   {matchday.name ? ` — ${matchday.name}` : ""}
                 </h3>
@@ -299,7 +318,7 @@ export default async function TorneoPublicoPage({
             ))}
             {(matchesByMatchday.get(null) ?? []).length > 0 ? (
               <div className="flex flex-col gap-2">
-                <h3 className="text-sm font-semibold text-[var(--foreground)]/80">
+                <h3 className="text-sm font-semibold text-zinc-600">
                   Partidos sin jornada
                 </h3>
                 <ul className="flex flex-col gap-2">
@@ -312,19 +331,17 @@ export default async function TorneoPublicoPage({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl text-[var(--color-forest)]">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Tabla de posiciones
         </h2>
         {standings.length === 0 ? (
-          <p className="text-sm text-[var(--foreground)]/60">
-            Aún sin resultados.
-          </p>
+          <p className="text-sm text-zinc-500">Aún sin resultados.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <Panel className="overflow-x-auto p-0">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead>
-                <tr className="border-b border-black/10 text-xs uppercase text-[var(--foreground)]/60">
-                  <th className="py-2 pr-3">Equipo</th>
+                <tr className="border-b border-zinc-200 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                  <th className="py-3 pr-3 pl-5">Equipo</th>
                   <th className="px-2">PJ</th>
                   <th className="px-2">PG</th>
                   <th className="px-2">PE</th>
@@ -332,13 +349,15 @@ export default async function TorneoPublicoPage({
                   <th className="px-2">GF</th>
                   <th className="px-2">GC</th>
                   <th className="px-2">DIF</th>
-                  <th className="px-2">PTS</th>
+                  <th className="px-2 pr-5">PTS</th>
                 </tr>
               </thead>
-              <tbody>
-                {standings.map((row) => (
-                  <tr key={row.registrationId} className="border-b border-black/5">
-                    <td className="py-2 pr-3 font-medium">{row.teamName}</td>
+              <tbody className="font-mono">
+                {standings.map((row, index) => (
+                  <tr key={row.registrationId} className="border-b border-zinc-100 last:border-0">
+                    <td className="py-2.5 pr-3 pl-5 font-sans font-semibold text-forest">
+                      {index + 1}. {row.teamName}
+                    </td>
                     <td className="px-2">{row.played}</td>
                     <td className="px-2">{row.won}</td>
                     <td className="px-2">{row.drawn}</td>
@@ -346,64 +365,71 @@ export default async function TorneoPublicoPage({
                     <td className="px-2">{row.goalsFor}</td>
                     <td className="px-2">{row.goalsAgainst}</td>
                     <td className="px-2">{row.goalDifference}</td>
-                    <td className="px-2 font-semibold">{row.points}</td>
+                    <td className="px-2 pr-5 font-semibold text-forest">{row.points}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </Panel>
         )}
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl text-[var(--color-forest)]">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Goleadores
         </h2>
         {topScorers.length === 0 ? (
-          <p className="text-sm text-[var(--foreground)]/60">
-            Aún sin goles registrados.
-          </p>
+          <p className="text-sm text-zinc-500">Aún sin goles registrados.</p>
         ) : (
-          <ol className="flex flex-col gap-1 text-sm">
-            {topScorers.map((row) => (
-              <li key={row.playerId}>
-                {row.playerName} — {row.goals}{" "}
-                {row.goals === 1 ? "gol" : "goles"}
-              </li>
-            ))}
-          </ol>
+          <Panel className="p-0">
+            <ol className="divide-y divide-zinc-100 text-sm">
+              {topScorers.map((row, index) => (
+                <li key={row.playerId} className="flex items-center justify-between px-5 py-2.5">
+                  <span className="font-semibold text-forest">
+                    {index + 1}. {row.playerName}
+                  </span>
+                  <span className="font-mono text-zinc-600">
+                    {row.goals} {row.goals === 1 ? "gol" : "goles"}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Panel>
         )}
       </section>
 
-      <div className="rounded-xl border border-black/10 bg-white p-4">
+      <Panel>
         {!user ? (
-          <p className="text-sm">
-            <Link href="/login" className="underline">
+          <p className="text-sm text-zinc-700">
+            <Link href="/login" className="font-semibold text-grass underline underline-offset-4">
               Inicia sesión
             </Link>{" "}
             o{" "}
-            <Link href="/registro/equipo" className="underline">
+            <Link
+              href="/registro/equipo"
+              className="font-semibold text-grass underline underline-offset-4"
+            >
               registra tu equipo
             </Link>{" "}
             para solicitar inscripción.
           </p>
         ) : !team ? (
-          <p className="text-sm text-[var(--foreground)]/70">
-            Tu cuenta no tiene un equipo asociado.
-          </p>
+          <p className="text-sm text-zinc-600">Tu cuenta no tiene un equipo asociado.</p>
         ) : existingRegistrationStatus ? (
-          <p className="text-sm">
+          <p className="text-sm text-zinc-700">
             Tu equipo ya tiene una solicitud:{" "}
-            <strong>{registrationStatusLabel(existingRegistrationStatus)}</strong>
+            <strong className="text-forest">
+              {registrationStatusLabel(existingRegistrationStatus)}
+            </strong>
           </p>
         ) : canRequestRegistration(tournament.status) ? (
           <RequestRegistrationButton teamId={team.id} tournamentId={tournament.id} />
         ) : (
-          <p className="text-sm text-[var(--foreground)]/70">
+          <p className="text-sm text-zinc-600">
             Este torneo no acepta inscripciones en este momento.
           </p>
         )}
-      </div>
+      </Panel>
     </main>
   );
 }

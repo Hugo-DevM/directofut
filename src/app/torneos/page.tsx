@@ -1,9 +1,11 @@
 import Link from "next/link";
 
+import { BackLink, EmptyState, Panel, Pill } from "@/components/dashboard/ui";
 import {
   LEVEL_LABELS,
   SEX_LABELS,
   statusLabel,
+  statusTone,
 } from "@/lib/tournaments/labels";
 import { createClient } from "@/lib/supabase/server";
 import { LEVEL_OPTIONS, SEX_OPTIONS } from "@/lib/validations/tournament";
@@ -25,6 +27,10 @@ type TorneosSearchParams = {
 };
 
 type OrganizationRef = { name: string } | null;
+
+const INPUT_CLASS =
+  "rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass";
+const LABEL_CLASS = "text-xs font-semibold tracking-wide text-zinc-500 uppercase";
 
 export default async function TorneosDirectorioPage({
   searchParams,
@@ -66,36 +72,33 @@ export default async function TorneosDirectorioPage({
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-16">
       <div>
-        <h1 className="font-display text-3xl text-[var(--color-forest)]">
+        <BackLink href="/" tone="light-bg">directofut</BackLink>
+        <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.02em] text-forest uppercase">
           Directorio de torneos
         </h1>
-        <p className="mt-2 text-[var(--foreground)]/70">
-          Torneos publicados por ligas y organizadores en DirectoFut.
+        <p className="mt-1 text-zinc-600">
+          Torneos publicados por ligas y organizadores en directofut.
         </p>
       </div>
 
       <form
         method="get"
-        className="flex flex-col gap-4 rounded-2xl border border-black/10 bg-[var(--color-surface)] p-6 sm:flex-row sm:flex-wrap sm:items-end"
+        className="flex flex-col gap-4 rounded-2xl bg-surface p-6 sm:flex-row sm:flex-wrap sm:items-end"
       >
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">Buscar</span>
+          <span className={LABEL_CLASS}>Buscar</span>
           <input
             type="text"
             name="q"
             defaultValue={params.q}
             placeholder="Nombre o ubicación"
-            className="rounded-lg border border-black/15 px-3 py-2"
+            className={INPUT_CLASS}
           />
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">Sexo</span>
-          <select
-            name="sexo"
-            defaultValue={params.sexo ?? ""}
-            className="rounded-lg border border-black/15 px-3 py-2"
-          >
+          <span className={LABEL_CLASS}>Sexo</span>
+          <select name="sexo" defaultValue={params.sexo ?? ""} className={INPUT_CLASS}>
             <option value="">Cualquiera</option>
             {SEX_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -106,12 +109,8 @@ export default async function TorneosDirectorioPage({
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">Estado</span>
-          <select
-            name="estado"
-            defaultValue={params.estado ?? ""}
-            className="rounded-lg border border-black/15 px-3 py-2"
-          >
+          <span className={LABEL_CLASS}>Estado</span>
+          <select name="estado" defaultValue={params.estado ?? ""} className={INPUT_CLASS}>
             <option value="">Cualquiera</option>
             {PUBLIC_STATUSES.map((option) => (
               <option key={option} value={option}>
@@ -122,8 +121,8 @@ export default async function TorneosDirectorioPage({
         </label>
 
         <fieldset className="flex flex-col gap-1 text-sm">
-          <legend className="text-[var(--foreground)]/80">Nivel</legend>
-          <div className="flex flex-wrap gap-3 pt-1">
+          <legend className={LABEL_CLASS}>Nivel</legend>
+          <div className="flex flex-wrap gap-3 pt-1 text-zinc-800">
             {LEVEL_OPTIONS.map((option) => (
               <label key={option} className="flex items-center gap-1.5">
                 <input
@@ -140,45 +139,47 @@ export default async function TorneosDirectorioPage({
 
         <button
           type="submit"
-          className="rounded-full bg-[var(--color-amber)] px-6 py-2 font-medium text-[var(--color-amber-ink)]"
+          className="inline-flex items-center justify-center rounded-full bg-amber px-6 py-2 text-sm font-bold text-amber-ink transition-opacity hover:opacity-90"
         >
           Buscar
         </button>
       </form>
 
-      <ul className="flex flex-col gap-3">
-        {tournaments?.map((tournament) => {
-          const organization = tournament.organizations as unknown as OrganizationRef;
-          return (
-            <li key={tournament.id}>
-              <Link
-                href={`/torneos/${tournament.slug}`}
-                className="flex flex-col gap-1 rounded-xl border border-black/10 bg-white px-5 py-4 hover:border-[var(--color-grass)] sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="font-medium">{tournament.name}</p>
-                  <p className="text-sm text-[var(--foreground)]/60">
-                    {organization?.name}
-                    {tournament.location ? ` · ${tournament.location}` : ""} ·{" "}
-                    {SEX_LABELS[tournament.sex as keyof typeof SEX_LABELS]}
-                  </p>
-                </div>
-                <span className="text-sm text-[var(--foreground)]/60">
-                  {statusLabel(tournament.status)}
-                  {tournament.registration_fee
-                    ? ` · $${tournament.registration_fee}`
-                    : ""}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-        {tournaments?.length === 0 ? (
-          <li className="text-sm text-[var(--foreground)]/60">
-            No se encontraron torneos con esos filtros.
-          </li>
-        ) : null}
-      </ul>
+      {tournaments?.length === 0 ? (
+        <EmptyState>No se encontraron torneos con esos filtros.</EmptyState>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {tournaments?.map((tournament) => {
+            const organization = tournament.organizations as unknown as OrganizationRef;
+            return (
+              <li key={tournament.id}>
+                <Link href={`/torneos/${tournament.slug}`}>
+                  <Panel className="flex flex-col gap-1 transition-colors hover:border-grass sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="font-semibold text-forest">{tournament.name}</p>
+                      <p className="text-sm text-zinc-600">
+                        {organization?.name}
+                        {tournament.location ? ` · ${tournament.location}` : ""} ·{" "}
+                        {SEX_LABELS[tournament.sex as keyof typeof SEX_LABELS]}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {tournament.registration_fee ? (
+                        <span className="font-mono text-sm text-zinc-600">
+                          ${tournament.registration_fee}
+                        </span>
+                      ) : null}
+                      <Pill tone={statusTone(tournament.status)}>
+                        {statusLabel(tournament.status)}
+                      </Pill>
+                    </div>
+                  </Panel>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { EmptyState, Panel, Pill } from "@/components/dashboard/ui";
 import { createClient } from "@/lib/supabase/server";
 
 import { setPlayerStatus } from "./actions";
@@ -39,51 +40,61 @@ export default async function JugadoresPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <div className="flex flex-col gap-10">
-      <section>
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
-          Jugadores — {team.name}
-        </h1>
-        <ul className="mt-4 flex flex-col gap-2">
-          {members?.map((member) => {
-            const player = member.players as unknown as PlayerInfo;
-            const nextStatus = member.status === "activo" ? "baja" : "activo";
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col gap-3">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-grass uppercase">
+            {team.name}
+          </p>
+          <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
+            Jugadores
+          </h1>
+        </div>
 
-            return (
-              <li
-                key={member.id}
-                className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-3"
-              >
-                <span>
-                  {player?.first_name} {player?.last_name}
-                  {player?.jersey_number != null
-                    ? ` · #${player.jersey_number}`
-                    : ""}
-                  {player?.position ? ` · ${player.position}` : ""}
-                  {member.status === "baja" ? " (baja)" : ""}
-                </span>
-                <form action={setPlayerStatus.bind(null, member.id, nextStatus)}>
-                  <button type="submit" className="text-sm underline">
-                    {member.status === "activo" ? "Dar de baja" : "Reactivar"}
-                  </button>
-                </form>
-              </li>
-            );
-          })}
-          {members?.length === 0 ? (
-            <li className="text-sm text-[var(--foreground)]/60">
-              Todavía no hay jugadores.
-            </li>
-          ) : null}
-        </ul>
+        {members?.length === 0 ? (
+          <EmptyState>Todavía no hay jugadores.</EmptyState>
+        ) : (
+          <Panel className="p-0">
+            <ul className="divide-y divide-zinc-100">
+              {members?.map((member) => {
+                const player = member.players as unknown as PlayerInfo;
+                const nextStatus = member.status === "activo" ? "baja" : "activo";
+
+                return (
+                  <li
+                    key={member.id}
+                    className="flex items-center justify-between px-5 py-3"
+                  >
+                    <span className="flex items-center gap-2 font-semibold text-forest">
+                      {player?.first_name} {player?.last_name}
+                      {player?.jersey_number != null
+                        ? ` · #${player.jersey_number}`
+                        : ""}
+                      {player?.position ? ` · ${player.position}` : ""}
+                      {member.status === "baja" ? <Pill tone="red">Baja</Pill> : null}
+                    </span>
+                    <form action={setPlayerStatus.bind(null, member.id, nextStatus)}>
+                      <button
+                        type="submit"
+                        className="text-sm font-semibold text-grass underline underline-offset-4"
+                      >
+                        {member.status === "activo" ? "Dar de baja" : "Reactivar"}
+                      </button>
+                    </form>
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
+        )}
       </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="font-display text-xl text-[var(--color-forest)]">
+      <Panel className="flex flex-col gap-4">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Agregar jugador
         </h2>
         <AddPlayerForm teamId={team.id} />
-      </section>
+      </Panel>
     </div>
   );
 }

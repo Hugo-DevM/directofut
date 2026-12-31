@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { signOut } from "@/app/(auth)/actions";
 import { createClient } from "@/lib/supabase/server";
+
+import { MiEquipoNav } from "./mi-equipo-nav";
 
 export const instant = false;
 
@@ -33,28 +33,11 @@ export default async function MiEquipoLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-surface)]">
-      <header className="flex items-center justify-between border-b border-black/10 bg-white px-6 py-4">
-        <div>
-          <p className="font-display text-lg text-[var(--color-forest)]">
-            {team.name}
-          </p>
-          <p className="text-xs tracking-wide text-[var(--foreground)]/60 uppercase">
-            Capitán
-          </p>
-        </div>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/mi-equipo">Resumen</Link>
-          <Link href="/mi-equipo/jugadores">Jugadores</Link>
-          <Link href="/mi-equipo/torneos">Torneos</Link>
-          <form action={signOut}>
-            <button type="submit" className="underline">
-              Cerrar sesión
-            </button>
-          </form>
-        </nav>
-      </header>
-      <main className="mx-auto max-w-4xl px-6 py-10">{children}</main>
+    <div className="min-h-screen bg-surface">
+      <MiEquipoNav teamName={team.name} />
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+        {children}
+      </main>
     </div>
   );
 }

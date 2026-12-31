@@ -1,4 +1,7 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
 export function Panel({
   children,
@@ -117,6 +120,31 @@ export const BUTTON_GHOST_SM_ON_DARK =
   "inline-flex items-center justify-center rounded-full border border-white/30 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-60";
 
 export const LINK_SUBTLE = "text-sm font-semibold text-grass underline underline-offset-4";
+
+export function BackLink({
+  href,
+  children,
+  tone = "dark-bg",
+}: {
+  href: string;
+  children: ReactNode;
+  tone?: "dark-bg" | "light-bg";
+}) {
+  const toneClasses =
+    tone === "dark-bg"
+      ? "text-[#9fd4b3] hover:text-white"
+      : "text-grass hover:text-forest";
+
+  return (
+    <Link
+      href={href}
+      className={`inline-flex w-fit items-center gap-1.5 text-sm font-semibold transition-colors ${toneClasses}`}
+    >
+      <ArrowLeft aria-hidden weight="bold" size={16} />
+      {children}
+    </Link>
+  );
+}
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/auth/form-field";
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { addPlayer } from "./actions";
 
@@ -28,7 +29,7 @@ export function AddPlayerForm({ teamId }: { teamId: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full bg-[var(--color-amber)] px-6 py-2 font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
+        className={BUTTON_PRIMARY}
       >
         {isPending ? "Agregando..." : "Agregar jugador"}
       </button>

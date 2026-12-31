@@ -34,3 +34,15 @@ const STATUS_LABELS: Record<string, string> = {
 export function statusLabel(status: string) {
   return STATUS_LABELS[status] ?? status;
 }
+
+const STATUS_TONES: Record<string, "amber" | "forest" | "neutral" | "red"> = {
+  borrador: "neutral",
+  inscripciones_abiertas: "amber",
+  en_curso: "forest",
+  finalizado: "neutral",
+  cancelado: "red",
+};
+
+export function statusTone(status: string) {
+  return STATUS_TONES[status] ?? "neutral";
+}

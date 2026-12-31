@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { EmptyState, Panel, Pill } from "@/components/dashboard/ui";
+import { BackLink, EmptyState, Panel, Pill } from "@/components/dashboard/ui";
 import { createClient } from "@/lib/supabase/server";
 
 import { AddCardForm } from "./add-card-form";
@@ -213,12 +212,7 @@ export default async function MatchResultPage({
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2 rounded-2xl bg-forest px-6 py-6 text-white">
-        <Link
-          href={`/dashboard/torneos/${slug}/jornadas`}
-          className="text-sm font-semibold text-[#9fd4b3] hover:text-white"
-        >
-          ← Jornadas
-        </Link>
+        <BackLink href={`/dashboard/torneos/${slug}/jornadas`}>Jornadas</BackLink>
         <h1 className="font-display text-[clamp(22px,2.8vw,32px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
           <span className="flex flex-wrap items-center gap-3">
             <span>{teamOptions[0].label}</span>
