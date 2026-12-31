@@ -8,6 +8,10 @@ import {
   matchGoalSchema,
   matchResultSchema,
 } from "@/lib/validations/match-result";
+import {
+  refereeFeeSchema,
+  refereePaymentSchema,
+} from "@/lib/validations/referee-fee";
 
 export type MatchResultFormState = { error: string } | null;
 
@@ -162,4 +166,103 @@ export async function removeMatchCard(
   await supabase.from("match_cards").delete().eq("id", cardId);
 
   revalidatePath(`/dashboard/torneos/${slug}/partidos/${matchId}`);
+}
+
+export async function upsertRefereeFee(
+  matchId: string,
+  slug: string,
+  _prevState: MatchResultFormState,
+  formData: FormData,
+): Promise<MatchResultFormState> {
+  const parsed = refereeFeeSchema.safeParse({
+    teamRegistrationId: formData.get("teamRegistrationId"),
+    amount: formData.get("amount"),
+    notes: formData.get("notes"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+  }
+
+  const supabase = await createClient();
+
+  const { error } = await supabase.rpc("upsert_referee_fee", {
+    target_match_id: matchId,
+    target_team_registration_id: parsed.data.teamRegistrationId,
+    new_amount: parsed.data.amount,
+    new_notes: parsed.data.notes ?? null,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/dashboard/torneos/${slug}/partidos/${matchId}`);
+  revalidatePath(`/dashboard/torneos/${slug}/arbitraje`);
+  return null;
+}
+
+export async function setRefereeFeeExempt(
+  feeId: string,
+  matchId: string,
+  slug: string,
+  isExempt: boolean,
+) {
+  const supabase = await createClient();
+  await supabase.rpc("set_referee_fee_exempt", {
+    target_fee_id: feeId,
+    is_exempt: isExempt,
+  });
+
+  revalidatePath(`/dashboard/torneos/${slug}/partidos/${matchId}`);
+  revalidatePath(`/dashboard/torneos/${slug}/arbitraje`);
+}
+
+export async function addRefereePayment(
+  matchId: string,
+  slug: string,
+  _prevState: MatchResultFormState,
+  formData: FormData,
+): Promise<MatchResultFormState> {
+  const parsed = refereePaymentSchema.safeParse({
+    feeId: formData.get("feeId"),
+    amount: formData.get("amount"),
+    method: formData.get("method"),
+    reference: formData.get("reference"),
+    notes: formData.get("notes"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+  }
+
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("referee_payments").insert({
+    fee_id: parsed.data.feeId,
+    amount: parsed.data.amount,
+    method: parsed.data.method ?? null,
+    reference: parsed.data.reference ?? null,
+    notes: parsed.data.notes ?? null,
+  });
+
+  if (error) {
+    return { error: "No se pudo registrar el pago." };
+  }
+
+  revalidatePath(`/dashboard/torneos/${slug}/partidos/${matchId}`);
+  revalidatePath(`/dashboard/torneos/${slug}/arbitraje`);
+  return null;
+}
+
+export async function removeRefereePayment(
+  paymentId: string,
+  matchId: string,
+  slug: string,
+) {
+  const supabase = await createClient();
+  await supabase.from("referee_payments").delete().eq("id", paymentId);
+
+  revalidatePath(`/dashboard/torneos/${slug}/partidos/${matchId}`);
+  revalidatePath(`/dashboard/torneos/${slug}/arbitraje`);
 }

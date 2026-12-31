@@ -5,9 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 
 import { AddCardForm } from "./add-card-form";
 import { AddGoalForm } from "./add-goal-form";
+import { AddRefereePaymentForm } from "./add-referee-payment-form";
+import { ExemptFeeButton } from "./exempt-fee-button";
 import { MatchResultForm } from "./match-result-form";
+import { RefereeFeeForm } from "./referee-fee-form";
 import { RemoveCardButton } from "./remove-card-button";
 import { RemoveGoalButton } from "./remove-goal-button";
+import { RemoveRefereePaymentButton } from "./remove-referee-payment-button";
 
 export const instant = false;
 
@@ -21,6 +25,13 @@ const HISTORY_FIELD_LABELS: Record<string, string> = {
   scheduled_at: "Fecha y hora",
   field_id: "Cancha",
   referee_id: "Árbitro",
+};
+
+const FEE_STATUS_LABELS: Record<string, string> = {
+  pendiente: "Pendiente",
+  parcial: "Parcial",
+  pagado: "Pagado",
+  exento: "Exento",
 };
 
 function formatHistoryValue(fieldName: string, value: string | null) {
@@ -111,6 +122,43 @@ export default async function MatchResultPage({
         .eq("match_id", matchId)
         .order("changed_at", { ascending: false }),
     ]);
+
+  const { data: refereeFees } = await supabase
+    .from("referee_fees")
+    .select("id, team_registration_id, amount, status, notes")
+    .eq("match_id", matchId);
+
+  const feeByRegistrationId = new Map(
+    (refereeFees ?? []).map((fee) => [fee.team_registration_id, fee]),
+  );
+
+  type RefereePaymentRow = {
+    id: string;
+    fee_id: string;
+    amount: number;
+    method: string | null;
+    reference: string | null;
+    confirmed_at: string;
+  };
+
+  const feeIds = (refereeFees ?? []).map((fee) => fee.id);
+  const refereePayments: RefereePaymentRow[] =
+    feeIds.length > 0
+      ? ((
+          await supabase
+            .from("referee_payments")
+            .select("id, fee_id, amount, method, reference, confirmed_at")
+            .in("fee_id", feeIds)
+            .order("confirmed_at", { ascending: true })
+        ).data ?? [])
+      : [];
+
+  const paymentsByFeeId = new Map<string, RefereePaymentRow[]>();
+  for (const payment of refereePayments) {
+    const list = paymentsByFeeId.get(payment.fee_id) ?? [];
+    list.push(payment);
+    paymentsByFeeId.set(payment.fee_id, list);
+  }
 
   const teamNameByRegistrationId = new Map(
     ((registrations ?? []) as unknown as TeamRef[]).map((r) => [
@@ -259,6 +307,104 @@ export default async function MatchResultPage({
           teamOptions={teamOptions}
           playersByRegistration={Object.fromEntries(playersByRegistration)}
         />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="font-display text-lg text-[var(--color-forest)]">
+          Arbitraje
+        </h2>
+        {teamOptions.map((team) => {
+          const fee = feeByRegistrationId.get(team.id);
+          const payments = fee ? paymentsByFeeId.get(fee.id) ?? [] : [];
+          const paid = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+
+          return (
+            <div
+              key={team.id}
+              className="flex flex-col gap-3 rounded-lg border border-black/10 bg-white p-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">{team.label}</span>
+                {fee ? (
+                  <span className="text-xs text-[var(--foreground)]/70">
+                    {FEE_STATUS_LABELS[fee.status] ?? fee.status} — $
+                    {paid.toFixed(2)} / ${Number(fee.amount).toFixed(2)}
+                  </span>
+                ) : null}
+              </div>
+
+              {!fee ? (
+                canManage ? (
+                  <RefereeFeeForm
+                    matchId={matchId}
+                    slug={slug}
+                    teamRegistrationId={team.id}
+                  />
+                ) : (
+                  <p className="text-sm text-[var(--foreground)]/60">
+                    Sin importe de arbitraje configurado todavía.
+                  </p>
+                )
+              ) : (
+                <>
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {payments.map((payment) => (
+                      <li
+                        key={payment.id}
+                        className="flex items-center justify-between"
+                      >
+                        <span>
+                          ${Number(payment.amount).toFixed(2)}
+                          {payment.method ? ` · ${payment.method}` : ""}
+                          {payment.reference ? ` · ${payment.reference}` : ""}
+                          {" · "}
+                          {new Date(payment.confirmed_at).toLocaleDateString("es-MX")}
+                        </span>
+                        {canManage ? (
+                          <RemoveRefereePaymentButton
+                            paymentId={payment.id}
+                            matchId={matchId}
+                            slug={slug}
+                          />
+                        ) : null}
+                      </li>
+                    ))}
+                    {payments.length === 0 ? (
+                      <li className="text-[var(--foreground)]/60">
+                        Sin pagos registrados todavía.
+                      </li>
+                    ) : null}
+                  </ul>
+
+                  {canManage ? (
+                    <>
+                      <RefereeFeeForm
+                        matchId={matchId}
+                        slug={slug}
+                        teamRegistrationId={team.id}
+                        defaultAmount={Number(fee.amount)}
+                        defaultNotes={fee.notes}
+                      />
+                      <AddRefereePaymentForm
+                        matchId={matchId}
+                        slug={slug}
+                        feeId={fee.id}
+                      />
+                      <div>
+                        <ExemptFeeButton
+                          feeId={fee.id}
+                          matchId={matchId}
+                          slug={slug}
+                          isExempt={fee.status === "exento"}
+                        />
+                      </div>
+                    </>
+                  ) : null}
+                </>
+              )}
+            </div>
+          );
+        })}
       </section>
 
       <details>
