@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { signOut } from "@/app/(auth)/actions";
@@ -42,11 +43,16 @@ export default async function MiEquipoLayout({
             Capitán
           </p>
         </div>
-        <form action={signOut}>
-          <button type="submit" className="text-sm underline">
-            Cerrar sesión
-          </button>
-        </form>
+        <nav className="flex items-center gap-4 text-sm">
+          <Link href="/mi-equipo">Resumen</Link>
+          <Link href="/mi-equipo/jugadores">Jugadores</Link>
+          <Link href="/mi-equipo/torneos">Torneos</Link>
+          <form action={signOut}>
+            <button type="submit" className="underline">
+              Cerrar sesión
+            </button>
+          </form>
+        </nav>
       </header>
       <main className="mx-auto max-w-4xl px-6 py-10">{children}</main>
     </div>

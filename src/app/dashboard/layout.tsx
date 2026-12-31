@@ -53,6 +53,8 @@ export default async function DashboardLayout({
         </div>
         <nav className="flex items-center gap-4 text-sm">
           <Link href="/dashboard">Resumen</Link>
+          <Link href="/dashboard/temporadas">Temporadas</Link>
+          <Link href="/dashboard/torneos">Torneos</Link>
           <Link href="/dashboard/miembros">Miembros</Link>
           <form action={signOut}>
             <button type="submit" className="underline">

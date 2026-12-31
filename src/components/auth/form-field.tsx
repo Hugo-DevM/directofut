@@ -3,11 +3,15 @@ export function FormField({
   label,
   type = "text",
   autoComplete,
+  required = true,
+  defaultValue,
 }: {
   name: string;
   label: string;
   type?: string;
   autoComplete?: string;
+  required?: boolean;
+  defaultValue?: string;
 }) {
   return (
     <label className="flex flex-col gap-1 text-sm">
@@ -15,8 +19,9 @@ export function FormField({
       <input
         name={name}
         type={type}
-        required
+        required={required}
         autoComplete={autoComplete}
+        defaultValue={defaultValue}
         className="rounded-lg border border-black/15 px-3 py-2 outline-none focus-visible:border-[var(--color-grass)]"
       />
     </label>
