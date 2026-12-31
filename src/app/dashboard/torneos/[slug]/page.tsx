@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Panel } from "@/components/dashboard/ui";
 import { FORMAT_LABELS, SEX_LABELS, statusLabel } from "@/lib/tournaments/labels";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,6 +8,7 @@ import { updateTournament } from "../actions";
 import { TournamentForm } from "../tournament-form";
 import { ShareTournamentButton } from "./share-tournament-button";
 import { StatusActions } from "./status-actions";
+import { TournamentTabs } from "./tournament-tabs";
 
 export const instant = false;
 
@@ -59,43 +60,21 @@ export default async function TorneoDetallePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl bg-forest px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl text-[var(--color-forest)]">
+          <p className="text-xs font-semibold tracking-wide text-[#9fd4b3] uppercase">
+            {statusLabel(tournament.status)}
+          </p>
+          <h1 className="font-display text-[clamp(24px,3vw,34px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
             {tournament.name}
           </h1>
-          <p className="text-sm text-[var(--foreground)]/60">
-            {statusLabel(tournament.status)} ·{" "}
+          <p className="mt-1 text-sm text-[#d9eadf]">
             {FORMAT_LABELS[tournament.format as keyof typeof FORMAT_LABELS]} ·{" "}
             {SEX_LABELS[tournament.sex as keyof typeof SEX_LABELS]}
           </p>
         </div>
         {canManage ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={`/dashboard/torneos/${tournament.slug}/inscripciones`}
-              className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
-            >
-              Inscripciones
-            </Link>
-            <Link
-              href={`/dashboard/torneos/${tournament.slug}/jornadas`}
-              className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
-            >
-              Jornadas
-            </Link>
-            <Link
-              href={`/dashboard/torneos/${tournament.slug}/tabla`}
-              className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
-            >
-              Tabla
-            </Link>
-            <Link
-              href={`/dashboard/torneos/${tournament.slug}/arbitraje`}
-              className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
-            >
-              Arbitraje
-            </Link>
+          <div className="flex flex-wrap items-center gap-2">
             <ShareTournamentButton slug={tournament.slug} name={tournament.name} />
             <StatusActions
               tournamentId={tournament.id}
@@ -106,35 +85,39 @@ export default async function TorneoDetallePage({
         ) : null}
       </div>
 
+      <TournamentTabs slug={tournament.slug} active="detalle" />
+
       {canManage ? (
-        <TournamentForm
-          action={boundUpdate}
-          seasons={seasons ?? []}
-          submitLabel="Guardar cambios"
-          defaults={{
-            name: tournament.name,
-            seasonId: tournament.season_id ?? undefined,
-            description: tournament.description ?? undefined,
-            location: tournament.location ?? undefined,
-            startsOn: tournament.starts_on ?? undefined,
-            endsOn: tournament.ends_on ?? undefined,
-            minTeams: tournament.min_teams ?? undefined,
-            maxTeams: tournament.max_teams ?? undefined,
-            format: tournament.format,
-            pointsWin: tournament.points_win,
-            pointsDraw: tournament.points_draw,
-            pointsLoss: tournament.points_loss,
-            sex: tournament.sex,
-            level: tournament.level ?? [],
-            ageMin: tournament.age_min ?? undefined,
-            ageMax: tournament.age_max ?? undefined,
-            additionalRules: tournament.additional_rules ?? undefined,
-            registrationFee: tournament.registration_fee ?? undefined,
-            registrationInstructions:
-              tournament.registration_instructions ?? undefined,
-            useHeadToHeadTiebreaker: tournament.use_head_to_head_tiebreaker,
-          }}
-        />
+        <Panel>
+          <TournamentForm
+            action={boundUpdate}
+            seasons={seasons ?? []}
+            submitLabel="Guardar cambios"
+            defaults={{
+              name: tournament.name,
+              seasonId: tournament.season_id ?? undefined,
+              description: tournament.description ?? undefined,
+              location: tournament.location ?? undefined,
+              startsOn: tournament.starts_on ?? undefined,
+              endsOn: tournament.ends_on ?? undefined,
+              minTeams: tournament.min_teams ?? undefined,
+              maxTeams: tournament.max_teams ?? undefined,
+              format: tournament.format,
+              pointsWin: tournament.points_win,
+              pointsDraw: tournament.points_draw,
+              pointsLoss: tournament.points_loss,
+              sex: tournament.sex,
+              level: tournament.level ?? [],
+              ageMin: tournament.age_min ?? undefined,
+              ageMax: tournament.age_max ?? undefined,
+              additionalRules: tournament.additional_rules ?? undefined,
+              registrationFee: tournament.registration_fee ?? undefined,
+              registrationInstructions:
+                tournament.registration_instructions ?? undefined,
+              useHeadToHeadTiebreaker: tournament.use_head_to_head_tiebreaker,
+            }}
+          />
+        </Panel>
       ) : null}
     </div>
   );

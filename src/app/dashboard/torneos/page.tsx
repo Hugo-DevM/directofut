@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BUTTON_PRIMARY, EmptyState, Panel, Pill } from "@/components/dashboard/ui";
 import { statusLabel } from "@/lib/tournaments/labels";
 import { createClient } from "@/lib/supabase/server";
 
@@ -35,39 +36,35 @@ export default async function TorneosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
+        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
           Torneos
         </h1>
         {canManage ? (
-          <Link
-            href="/dashboard/torneos/nuevo"
-            className="rounded-full bg-[var(--color-amber)] px-5 py-2 text-sm font-medium text-[var(--color-amber-ink)]"
-          >
+          <Link href="/dashboard/torneos/nuevo" className={BUTTON_PRIMARY}>
             Crear torneo
           </Link>
         ) : null}
       </div>
 
-      <ul className="flex flex-col gap-2">
-        {tournaments?.map((tournament) => (
-          <li key={tournament.id}>
-            <Link
-              href={`/dashboard/torneos/${tournament.slug}`}
-              className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-3 hover:border-[var(--color-grass)]"
-            >
-              <span className="font-medium">{tournament.name}</span>
-              <span className="text-sm text-[var(--foreground)]/60">
-                {statusLabel(tournament.status)}
-              </span>
-            </Link>
-          </li>
-        ))}
-        {tournaments?.length === 0 ? (
-          <li className="text-sm text-[var(--foreground)]/60">
-            Todavía no hay torneos.
-          </li>
-        ) : null}
-      </ul>
+      {tournaments?.length === 0 ? (
+        <EmptyState>Todavía no hay torneos.</EmptyState>
+      ) : (
+        <Panel className="p-0">
+          <ul className="divide-y divide-zinc-100">
+            {tournaments?.map((tournament) => (
+              <li key={tournament.id}>
+                <Link
+                  href={`/dashboard/torneos/${tournament.slug}`}
+                  className="flex items-center justify-between px-5 py-3 transition-colors hover:bg-surface"
+                >
+                  <span className="font-semibold text-forest">{tournament.name}</span>
+                  <Pill>{statusLabel(tournament.status)}</Pill>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
     </div>
   );
 }

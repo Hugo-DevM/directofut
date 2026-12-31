@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/auth/form-field";
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { updateOrganizationProfile } from "./actions";
 
@@ -29,12 +30,14 @@ export function OrganizationProfileForm({
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Descripción</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+          Descripción
+        </span>
         <textarea
           name="description"
           rows={3}
           defaultValue={description ?? ""}
-          className="rounded-lg border border-black/15 px-3 py-2 outline-none focus-visible:border-[var(--color-grass)]"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus-visible:border-grass"
         />
       </label>
 
@@ -75,7 +78,7 @@ export function OrganizationProfileForm({
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-full bg-[var(--color-amber)] px-5 py-2 text-sm font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
+        className={`self-start ${BUTTON_PRIMARY}`}
       >
         {isPending ? "Guardando..." : "Guardar cambios"}
       </button>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { EmptyState, Panel, Pill } from "@/components/dashboard/ui";
 import { createClient } from "@/lib/supabase/server";
 
 import { AddCardForm } from "./add-card-form";
@@ -211,106 +212,124 @@ export default async function MatchResultPage({
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
+      <div className="flex flex-col gap-2 rounded-2xl bg-forest px-6 py-6 text-white">
         <Link
           href={`/dashboard/torneos/${slug}/jornadas`}
-          className="text-sm underline"
+          className="text-sm font-semibold text-[#9fd4b3] hover:text-white"
         >
           ← Jornadas
         </Link>
-        <h1 className="mt-2 font-display text-2xl text-[var(--color-forest)]">
-          {teamOptions[0].label} vs {teamOptions[1].label}
+        <h1 className="font-display text-[clamp(22px,2.8vw,32px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
+          <span className="flex flex-wrap items-center gap-3">
+            <span>{teamOptions[0].label}</span>
+            {match.home_score !== null && match.away_score !== null ? (
+              <span className="font-mono text-2xl">
+                {match.home_score} – {match.away_score}
+              </span>
+            ) : (
+              <span className="normal-case text-[#9fd4b3]">vs</span>
+            )}
+            <span>{teamOptions[1].label}</span>
+          </span>
         </h1>
-        <p className="text-sm text-[var(--foreground)]/60">{tournament.name}</p>
+        <p className="text-sm text-[#d9eadf]">{tournament.name}</p>
       </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg text-[var(--color-forest)]">
+      <Panel>
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Marcador
         </h2>
-        <MatchResultForm
-          matchId={matchId}
-          slug={slug}
-          homeTeamLabel={teamOptions[0].label}
-          awayTeamLabel={teamOptions[1].label}
-          homeScore={match.home_score}
-          awayScore={match.away_score}
-        />
-      </section>
+        <div className="mt-3">
+          <MatchResultForm
+            matchId={matchId}
+            slug={slug}
+            homeTeamLabel={teamOptions[0].label}
+            awayTeamLabel={teamOptions[1].label}
+            homeScore={match.home_score}
+            awayScore={match.away_score}
+          />
+        </div>
+      </Panel>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg text-[var(--color-forest)]">
+      <Panel className="flex flex-col gap-3">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Goles
         </h2>
-        <ul className="flex flex-col gap-2">
-          {(goals ?? []).map((goal) => {
-            const player = goal.players as unknown as PlayerRef;
-            return (
-              <li
-                key={goal.id}
-                className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-2 text-sm"
-              >
-                <span>
-                  {teamNameByRegistrationId.get(goal.team_registration_id)} —{" "}
-                  {player ? `${player.first_name} ${player.last_name}` : "Autogol / sin identificar"}
-                  {goal.minute !== null ? ` · min. ${goal.minute}` : ""}
-                </span>
-                <RemoveGoalButton goalId={goal.id} matchId={matchId} slug={slug} />
-              </li>
-            );
-          })}
-          {(goals ?? []).length === 0 ? (
-            <li className="text-sm text-[var(--foreground)]/60">
-              Sin goles registrados todavía.
-            </li>
-          ) : null}
-        </ul>
+        {(goals ?? []).length === 0 ? (
+          <EmptyState>Sin goles registrados todavía.</EmptyState>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {(goals ?? []).map((goal) => {
+              const player = goal.players as unknown as PlayerRef;
+              return (
+                <li
+                  key={goal.id}
+                  className="flex items-center justify-between rounded-xl border border-zinc-200 px-4 py-2 text-sm"
+                >
+                  <span>
+                    <span className="font-semibold text-forest">
+                      {teamNameByRegistrationId.get(goal.team_registration_id)}
+                    </span>{" "}
+                    —{" "}
+                    {player ? `${player.first_name} ${player.last_name}` : "Autogol / sin identificar"}
+                    {goal.minute !== null ? ` · min. ${goal.minute}` : ""}
+                  </span>
+                  <RemoveGoalButton goalId={goal.id} matchId={matchId} slug={slug} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <AddGoalForm
           matchId={matchId}
           slug={slug}
           teamOptions={teamOptions}
           playersByRegistration={Object.fromEntries(playersByRegistration)}
         />
-      </section>
+      </Panel>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg text-[var(--color-forest)]">
+      <Panel className="flex flex-col gap-3">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Tarjetas
         </h2>
-        <ul className="flex flex-col gap-2">
-          {(cards ?? []).map((card) => {
-            const player = card.players as unknown as PlayerRef;
-            return (
-              <li
-                key={card.id}
-                className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-2 text-sm"
-              >
-                <span>
-                  {card.card_type === "roja" ? "🟥" : "🟨"}{" "}
-                  {teamNameByRegistrationId.get(card.team_registration_id)} —{" "}
-                  {player ? `${player.first_name} ${player.last_name}` : "Sin identificar"}
-                  {card.minute !== null ? ` · min. ${card.minute}` : ""}
-                </span>
-                <RemoveCardButton cardId={card.id} matchId={matchId} slug={slug} />
-              </li>
-            );
-          })}
-          {(cards ?? []).length === 0 ? (
-            <li className="text-sm text-[var(--foreground)]/60">
-              Sin tarjetas registradas todavía.
-            </li>
-          ) : null}
-        </ul>
+        {(cards ?? []).length === 0 ? (
+          <EmptyState>Sin tarjetas registradas todavía.</EmptyState>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {(cards ?? []).map((card) => {
+              const player = card.players as unknown as PlayerRef;
+              return (
+                <li
+                  key={card.id}
+                  className="flex items-center justify-between rounded-xl border border-zinc-200 px-4 py-2 text-sm"
+                >
+                  <span className="flex items-center gap-2">
+                    <Pill tone={card.card_type === "roja" ? "red" : "amber"}>
+                      {card.card_type === "roja" ? "Roja" : "Amarilla"}
+                    </Pill>
+                    <span className="font-semibold text-forest">
+                      {teamNameByRegistrationId.get(card.team_registration_id)}
+                    </span>{" "}
+                    —{" "}
+                    {player ? `${player.first_name} ${player.last_name}` : "Sin identificar"}
+                    {card.minute !== null ? ` · min. ${card.minute}` : ""}
+                  </span>
+                  <RemoveCardButton cardId={card.id} matchId={matchId} slug={slug} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <AddCardForm
           matchId={matchId}
           slug={slug}
           teamOptions={teamOptions}
           playersByRegistration={Object.fromEntries(playersByRegistration)}
         />
-      </section>
+      </Panel>
 
       <section className="flex flex-col gap-4">
-        <h2 className="font-display text-lg text-[var(--color-forest)]">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Arbitraje
         </h2>
         {teamOptions.map((team) => {
@@ -319,16 +338,15 @@ export default async function MatchResultPage({
           const paid = payments.reduce((sum, p) => sum + Number(p.amount), 0);
 
           return (
-            <div
-              key={team.id}
-              className="flex flex-col gap-3 rounded-lg border border-black/10 bg-white p-4"
-            >
+            <Panel key={team.id} className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">{team.label}</span>
+                <span className="font-semibold text-forest">{team.label}</span>
                 {fee ? (
-                  <span className="text-xs text-[var(--foreground)]/70">
-                    {FEE_STATUS_LABELS[fee.status] ?? fee.status} — $
-                    {paid.toFixed(2)} / ${Number(fee.amount).toFixed(2)}
+                  <span className="flex items-center gap-2 text-xs">
+                    <Pill>{FEE_STATUS_LABELS[fee.status] ?? fee.status}</Pill>
+                    <span className="font-mono text-zinc-600">
+                      ${paid.toFixed(2)} / ${Number(fee.amount).toFixed(2)}
+                    </span>
                   </span>
                 ) : null}
               </div>
@@ -341,7 +359,7 @@ export default async function MatchResultPage({
                     teamRegistrationId={team.id}
                   />
                 ) : (
-                  <p className="text-sm text-[var(--foreground)]/60">
+                  <p className="text-sm text-zinc-500">
                     Sin importe de arbitraje configurado todavía.
                   </p>
                 )
@@ -353,12 +371,14 @@ export default async function MatchResultPage({
                         key={payment.id}
                         className="flex items-center justify-between"
                       >
-                        <span>
+                        <span className="font-mono text-zinc-700">
                           ${Number(payment.amount).toFixed(2)}
-                          {payment.method ? ` · ${payment.method}` : ""}
-                          {payment.reference ? ` · ${payment.reference}` : ""}
-                          {" · "}
-                          {new Date(payment.confirmed_at).toLocaleDateString("es-MX")}
+                          <span className="font-sans text-zinc-500">
+                            {payment.method ? ` · ${payment.method}` : ""}
+                            {payment.reference ? ` · ${payment.reference}` : ""}
+                            {" · "}
+                            {new Date(payment.confirmed_at).toLocaleDateString("es-MX")}
+                          </span>
                         </span>
                         {canManage ? (
                           <RemoveRefereePaymentButton
@@ -370,9 +390,7 @@ export default async function MatchResultPage({
                       </li>
                     ))}
                     {payments.length === 0 ? (
-                      <li className="text-[var(--foreground)]/60">
-                        Sin pagos registrados todavía.
-                      </li>
+                      <li className="text-zinc-500">Sin pagos registrados todavía.</li>
                     ) : null}
                   </ul>
 
@@ -402,31 +420,36 @@ export default async function MatchResultPage({
                   ) : null}
                 </>
               )}
-            </div>
+            </Panel>
           );
         })}
       </section>
 
-      <details>
-        <summary className="cursor-pointer text-sm font-medium text-[var(--foreground)]/80">
-          Historial de cambios
-        </summary>
-        <ul className="mt-2 flex flex-col gap-1 text-xs text-[var(--foreground)]/70">
-          {(history ?? []).map((entry) => {
-            const author = entry.profiles as unknown as { full_name: string } | null;
-            return (
-              <li key={entry.id}>
-                {new Date(entry.changed_at).toLocaleString("es-MX")} —{" "}
-                {HISTORY_FIELD_LABELS[entry.field_name] ?? entry.field_name}:{" "}
-                {formatHistoryValue(entry.field_name, entry.old_value)} →{" "}
-                {formatHistoryValue(entry.field_name, entry.new_value)} (
-                {author?.full_name ?? "Sistema"})
-              </li>
-            );
-          })}
-          {(history ?? []).length === 0 ? <li>Sin cambios registrados todavía.</li> : null}
-        </ul>
-      </details>
+      <Panel>
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold text-forest">
+            Historial de cambios
+          </summary>
+          {(history ?? []).length === 0 ? (
+            <p className="mt-2 text-xs text-zinc-500">Sin cambios registrados todavía.</p>
+          ) : (
+            <ul className="mt-2 flex flex-col gap-1 text-xs text-zinc-600">
+              {(history ?? []).map((entry) => {
+                const author = entry.profiles as unknown as { full_name: string } | null;
+                return (
+                  <li key={entry.id}>
+                    {new Date(entry.changed_at).toLocaleString("es-MX")} —{" "}
+                    {HISTORY_FIELD_LABELS[entry.field_name] ?? entry.field_name}:{" "}
+                    {formatHistoryValue(entry.field_name, entry.old_value)} →{" "}
+                    {formatHistoryValue(entry.field_name, entry.new_value)} (
+                    {author?.full_name ?? "Sistema"})
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </details>
+      </Panel>
     </div>
   );
 }

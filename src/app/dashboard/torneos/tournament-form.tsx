@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/auth/form-field";
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 import {
   FORMAT_LABELS,
   LEVEL_LABELS,
@@ -66,11 +67,11 @@ export function TournamentForm({
         />
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">Temporada</span>
+          <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Temporada</span>
           <select
             name="seasonId"
             defaultValue={defaults?.seasonId ?? ""}
-            className="rounded-lg border border-black/15 px-3 py-2"
+            className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
           >
             <option value="">Sin temporada</option>
             {seasons.map((season) => (
@@ -83,12 +84,12 @@ export function TournamentForm({
       </div>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Descripción</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Descripción</span>
         <textarea
           name="description"
           defaultValue={defaults?.description}
           rows={3}
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         />
       </label>
 
@@ -131,12 +132,12 @@ export function TournamentForm({
           defaultValue={defaults?.maxTeams?.toString()}
         />
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">Formato</span>
+          <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Formato</span>
           <select
             name="format"
             required
             defaultValue={defaults?.format ?? "round_robin_1"}
-            className="rounded-lg border border-black/15 px-3 py-2"
+            className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
           >
             {FORMAT_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -180,12 +181,12 @@ export function TournamentForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">Sexo</span>
+          <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Sexo</span>
           <select
             name="sex"
             required
             defaultValue={defaults?.sex ?? ""}
-            className="rounded-lg border border-black/15 px-3 py-2"
+            className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
           >
             <option value="" disabled>
               Selecciona una opción
@@ -199,7 +200,7 @@ export function TournamentForm({
         </label>
 
         <fieldset className="flex flex-col gap-1 text-sm">
-          <legend className="text-[var(--foreground)]/80">Nivel</legend>
+          <legend className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Nivel</legend>
           <div className="flex flex-wrap gap-3 pt-1">
             {LEVEL_OPTIONS.map((option) => (
               <label key={option} className="flex items-center gap-1.5">
@@ -234,7 +235,7 @@ export function TournamentForm({
       </div>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
           Reglas adicionales (peso, &quot;sin refuerzos&quot;, restricciones
           ad-hoc...)
         </span>
@@ -242,7 +243,7 @@ export function TournamentForm({
           name="additionalRules"
           defaultValue={defaults?.additionalRules}
           rows={3}
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         />
       </label>
 
@@ -255,14 +256,14 @@ export function TournamentForm({
           defaultValue={defaults?.registrationFee?.toString()}
         />
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">
+          <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
             Instrucciones de pago
           </span>
           <textarea
             name="registrationInstructions"
             defaultValue={defaults?.registrationInstructions}
             rows={2}
-            className="rounded-lg border border-black/15 px-3 py-2"
+            className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
           />
         </label>
       </div>
@@ -274,7 +275,7 @@ export function TournamentForm({
       <button
         type="submit"
         disabled={isPending}
-        className="self-start rounded-full bg-[var(--color-amber)] px-6 py-3 font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
+        className={`self-start ${BUTTON_PRIMARY}`}
       >
         {isPending ? "Guardando..." : submitLabel}
       </button>

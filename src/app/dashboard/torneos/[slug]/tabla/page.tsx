@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 
+import { EmptyState, Panel } from "@/components/dashboard/ui";
 import { createClient } from "@/lib/supabase/server";
 import { computeStandings, computeTopScorers } from "@/lib/standings";
+
+import { TournamentTabs } from "../tournament-tabs";
 
 export const instant = false;
 
@@ -79,21 +82,26 @@ export default async function StandingsPage({
   );
 
   return (
-    <div className="flex flex-col gap-10">
-      <h1 className="font-display text-2xl text-[var(--color-forest)]">
-        Tabla de posiciones — {tournament.name}
-      </h1>
+    <div className="flex flex-col gap-8">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-grass uppercase">
+          {tournament.name}
+        </p>
+        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
+          Tabla de posiciones
+        </h1>
+      </div>
 
-      <section className="overflow-x-auto">
-        {standings.length === 0 ? (
-          <p className="text-sm text-[var(--foreground)]/60">
-            Aún sin resultados.
-          </p>
-        ) : (
+      <TournamentTabs slug={slug} active="tabla" />
+
+      {standings.length === 0 ? (
+        <EmptyState>Aún sin resultados.</EmptyState>
+      ) : (
+        <Panel className="overflow-x-auto p-0">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="border-b border-black/10 text-xs uppercase text-[var(--foreground)]/60">
-                <th className="py-2 pr-3">Equipo</th>
+              <tr className="border-b border-zinc-200 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                <th className="py-3 pr-3 pl-5">Equipo</th>
                 <th className="px-2">PJ</th>
                 <th className="px-2">PG</th>
                 <th className="px-2">PE</th>
@@ -101,13 +109,15 @@ export default async function StandingsPage({
                 <th className="px-2">GF</th>
                 <th className="px-2">GC</th>
                 <th className="px-2">DIF</th>
-                <th className="px-2">PTS</th>
+                <th className="px-2 pr-5">PTS</th>
               </tr>
             </thead>
-            <tbody>
-              {standings.map((row) => (
-                <tr key={row.registrationId} className="border-b border-black/5">
-                  <td className="py-2 pr-3 font-medium">{row.teamName}</td>
+            <tbody className="font-mono">
+              {standings.map((row, index) => (
+                <tr key={row.registrationId} className="border-b border-zinc-100 last:border-0">
+                  <td className="py-3 pr-3 pl-5 font-sans font-semibold text-forest">
+                    {index + 1}. {row.teamName}
+                  </td>
                   <td className="px-2">{row.played}</td>
                   <td className="px-2">{row.won}</td>
                   <td className="px-2">{row.drawn}</td>
@@ -115,31 +125,38 @@ export default async function StandingsPage({
                   <td className="px-2">{row.goalsFor}</td>
                   <td className="px-2">{row.goalsAgainst}</td>
                   <td className="px-2">{row.goalDifference}</td>
-                  <td className="px-2 font-semibold">{row.points}</td>
+                  <td className="px-2 pr-5 font-semibold text-forest">{row.points}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
-      </section>
+        </Panel>
+      )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl text-[var(--color-forest)]">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Goleadores
         </h2>
         {topScorers.length === 0 ? (
-          <p className="text-sm text-[var(--foreground)]/60">
-            Aún sin goles registrados.
-          </p>
+          <EmptyState>Aún sin goles registrados.</EmptyState>
         ) : (
-          <ol className="flex flex-col gap-1 text-sm">
-            {topScorers.map((row) => (
-              <li key={row.playerId}>
-                {row.playerName} — {row.goals}{" "}
-                {row.goals === 1 ? "gol" : "goles"}
-              </li>
-            ))}
-          </ol>
+          <Panel className="p-0">
+            <ol className="divide-y divide-zinc-100 text-sm">
+              {topScorers.map((row, index) => (
+                <li
+                  key={row.playerId}
+                  className="flex items-center justify-between px-5 py-2.5"
+                >
+                  <span className="font-semibold text-forest">
+                    {index + 1}. {row.playerName}
+                  </span>
+                  <span className="font-mono text-zinc-600">
+                    {row.goals} {row.goals === 1 ? "gol" : "goles"}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </Panel>
         )}
       </section>
     </div>

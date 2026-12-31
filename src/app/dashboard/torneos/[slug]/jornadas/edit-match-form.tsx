@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/auth/form-field";
+import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
 
 import { updateMatch } from "./actions";
 
@@ -37,7 +38,7 @@ export function EditMatchForm({
 
   return (
     <details className="mt-1">
-      <summary className="cursor-pointer text-xs text-[var(--foreground)]/60 underline">
+      <summary className="cursor-pointer text-xs font-semibold text-grass underline underline-offset-4">
         Editar fecha/cancha/árbitro
       </summary>
       <form
@@ -53,11 +54,11 @@ export function EditMatchForm({
         />
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">Cancha</span>
+          <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Cancha</span>
           <select
             name="fieldId"
             defaultValue={fieldId ?? ""}
-            className="rounded-lg border border-black/15 px-3 py-2"
+            className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
           >
             <option value="">Sin asignar</option>
             {fieldOptions.map((option) => (
@@ -69,11 +70,11 @@ export function EditMatchForm({
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[var(--foreground)]/80">Árbitro</span>
+          <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Árbitro</span>
           <select
             name="refereeId"
             defaultValue={refereeId ?? ""}
-            className="rounded-lg border border-black/15 px-3 py-2"
+            className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
           >
             <option value="">Sin asignar</option>
             {refereeOptions.map((option) => (
@@ -87,7 +88,7 @@ export function EditMatchForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-full border border-black/15 px-4 py-1.5 text-xs font-medium disabled:opacity-60"
+          className={BUTTON_GHOST_SM}
         >
           {isPending ? "Guardando..." : "Guardar"}
         </button>

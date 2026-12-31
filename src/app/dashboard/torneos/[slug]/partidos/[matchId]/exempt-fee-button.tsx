@@ -26,7 +26,7 @@ export function ExemptFeeButton({
           void setRefereeFeeExempt(feeId, matchId, slug, !isExempt);
         })
       }
-      className="text-xs underline disabled:opacity-60"
+      className="text-xs font-semibold text-grass underline underline-offset-4 disabled:opacity-60"
     >
       {isExempt ? "Quitar exención" : "Marcar exento"}
     </button>

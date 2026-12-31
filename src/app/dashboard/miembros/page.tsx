@@ -1,3 +1,4 @@
+import { PageHeading, Panel, Pill } from "@/components/dashboard/ui";
 import { roleLabel } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
@@ -40,27 +41,26 @@ export default async function MiembrosPage() {
     : { data: [] };
 
   return (
-    <div className="flex flex-col gap-10">
-      <section>
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
-          Miembros
-        </h1>
-        <ul className="mt-4 flex flex-col gap-2">
+    <div className="flex flex-col gap-8">
+      <PageHeading title="Miembros" />
+
+      <Panel className="p-0">
+        <ul className="divide-y divide-zinc-100">
           {members?.map((member) => (
             <li
               key={member.id}
-              className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-3"
+              className="flex items-center justify-between px-5 py-3"
             >
-              <span>
+              <span className="flex items-center gap-2 font-semibold text-forest">
                 {(member.profiles as unknown as { full_name: string } | null)
-                  ?.full_name ?? "Sin nombre"}{" "}
-                — {roleLabel(member.role)}
+                  ?.full_name ?? "Sin nombre"}
+                <Pill>{roleLabel(member.role)}</Pill>
               </span>
               {isOwner && member.role !== "owner" ? (
                 <form action={removeMember.bind(null, member.id)}>
                   <button
                     type="submit"
-                    className="text-sm text-red-600 underline"
+                    className="text-sm font-semibold text-red-600 underline underline-offset-4"
                   >
                     Quitar
                   </button>
@@ -69,37 +69,40 @@ export default async function MiembrosPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Panel>
 
       {isOwner ? (
-        <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl text-[var(--color-forest)]">
+        <Panel className="flex flex-col gap-4">
+          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
             Invitar gestor o árbitro
           </h2>
           <InviteMemberForm organizationId={ownMembership.organization_id} />
 
           {invitations && invitations.length > 0 ? (
             <div>
-              <h3 className="text-sm font-medium text-[var(--foreground)]/70">
+              <h3 className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
                 Invitaciones pendientes
               </h3>
               <ul className="mt-2 flex flex-col gap-2">
                 {invitations.map((invitation) => (
                   <li
                     key={invitation.id}
-                    className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-3 text-sm"
+                    className="flex items-center justify-between rounded-xl border border-zinc-200 px-4 py-3 text-sm"
                   >
                     <span>
                       {invitation.email} — {roleLabel(invitation.role)}
                     </span>
                     <div className="flex items-center gap-3">
-                      <code className="rounded bg-[var(--color-surface)] px-2 py-1 text-xs">
+                      <code className="rounded bg-surface px-2 py-1 text-xs">
                         /invitaciones/{invitation.token}
                       </code>
                       <form
                         action={revokeInvitation.bind(null, invitation.id)}
                       >
-                        <button type="submit" className="text-red-600 underline">
+                        <button
+                          type="submit"
+                          className="font-semibold text-red-600 underline underline-offset-4"
+                        >
                           Revocar
                         </button>
                       </form>
@@ -109,7 +112,7 @@ export default async function MiembrosPage() {
               </ul>
             </div>
           ) : null}
-        </section>
+        </Panel>
       ) : null}
     </div>
   );

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/auth/form-field";
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 import { FIELD_TYPE_LABELS } from "@/lib/scheduling/labels";
 import { FIELD_TYPE_OPTIONS } from "@/lib/validations/scheduling";
 
@@ -20,11 +21,13 @@ export function CreateFieldForm({ organizationId }: { organizationId: string }) 
       <FormField name="name" label="Nombre de la cancha" />
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Formato</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+          Formato
+        </span>
         <select
           name="fieldType"
           required
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           {FIELD_TYPE_OPTIONS.map((option) => (
             <option key={option} value={option}>
@@ -34,11 +37,7 @@ export function CreateFieldForm({ organizationId }: { organizationId: string }) 
         </select>
       </label>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded-full bg-[var(--color-amber)] px-6 py-2 font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
-      >
+      <button type="submit" disabled={isPending} className={BUTTON_PRIMARY}>
         {isPending ? "Agregando..." : "Agregar cancha"}
       </button>
 

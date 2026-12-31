@@ -24,7 +24,7 @@ export function RemoveCardButton({
           void removeMatchCard(cardId, matchId, slug);
         })
       }
-      className="text-xs text-red-600 underline disabled:opacity-60"
+      className="text-xs font-semibold text-red-600 underline underline-offset-4 disabled:opacity-60"
     >
       Quitar
     </button>

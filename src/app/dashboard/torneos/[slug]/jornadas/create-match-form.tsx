@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/auth/form-field";
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { createMatch } from "./actions";
 
@@ -29,14 +30,14 @@ export function CreateMatchForm({
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-lg border border-dashed border-black/15 p-3 sm:flex-row sm:flex-wrap sm:items-end"
+      className="flex flex-col gap-3 rounded-2xl border border-dashed border-zinc-300 p-4 sm:flex-row sm:flex-wrap sm:items-end"
     >
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Local</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Local</span>
         <select
           name="homeRegistrationId"
           required
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           <option value="" disabled>
             Selecciona un equipo
@@ -50,11 +51,11 @@ export function CreateMatchForm({
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Visitante</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Visitante</span>
         <select
           name="awayRegistrationId"
           required
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           <option value="" disabled>
             Selecciona un equipo
@@ -75,10 +76,10 @@ export function CreateMatchForm({
       />
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Cancha</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Cancha</span>
         <select
           name="fieldId"
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           <option value="">Sin asignar</option>
           {fieldOptions.map((option) => (
@@ -90,10 +91,10 @@ export function CreateMatchForm({
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Árbitro</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Árbitro</span>
         <select
           name="refereeId"
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           <option value="">Sin asignar</option>
           {refereeOptions.map((option) => (
@@ -107,7 +108,7 @@ export function CreateMatchForm({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full bg-[var(--color-amber)] px-5 py-2 text-sm font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
+        className={BUTTON_PRIMARY}
       >
         {isPending ? "Creando..." : "Agregar partido"}
       </button>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Panel } from "@/components/dashboard/ui";
 import { createClient } from "@/lib/supabase/server";
 
 import { OrganizationProfileForm } from "./organization-profile-form";
@@ -38,14 +39,14 @@ export default async function OrganizacionPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
+        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
           Perfil público de la organización
         </h1>
-        <p className="text-sm text-[var(--foreground)]/60">
+        <p className="text-sm text-zinc-600">
           Esto es lo que ve cualquier visitante en{" "}
           <Link
             href={`/organizaciones/${organization?.slug}`}
-            className="underline"
+            className="font-semibold text-grass underline underline-offset-4"
           >
             /organizaciones/{organization?.slug}
           </Link>
@@ -53,21 +54,23 @@ export default async function OrganizacionPage() {
         </p>
       </div>
 
-      {canManage ? (
-        <OrganizationProfileForm
-          organizationId={ownMembership.organization_id}
-          description={organization?.description ?? null}
-          location={organization?.location ?? null}
-          contactPhone={organization?.contact_phone ?? null}
-          contactEmail={organization?.contact_email ?? null}
-          websiteUrl={organization?.website_url ?? null}
-          logoUrl={organization?.logo_url ?? null}
-        />
-      ) : (
-        <p className="text-sm text-[var(--foreground)]/70">
-          Solo el dueño o un gestor puede editar el perfil público.
-        </p>
-      )}
+      <Panel>
+        {canManage ? (
+          <OrganizationProfileForm
+            organizationId={ownMembership.organization_id}
+            description={organization?.description ?? null}
+            location={organization?.location ?? null}
+            contactPhone={organization?.contact_phone ?? null}
+            contactEmail={organization?.contact_email ?? null}
+            websiteUrl={organization?.website_url ?? null}
+            logoUrl={organization?.logo_url ?? null}
+          />
+        ) : (
+          <p className="text-sm text-zinc-600">
+            Solo el dueño o un gestor puede editar el perfil público.
+          </p>
+        )}
+      </Panel>
     </div>
   );
 }

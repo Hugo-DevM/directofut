@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BUTTON_PRIMARY, LINK_SUBTLE, StatTile } from "@/components/dashboard/ui";
 import { roleLabel } from "@/lib/auth/roles";
 import { statusLabel } from "@/lib/tournaments/labels";
 import { createClient } from "@/lib/supabase/server";
@@ -153,157 +154,132 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
-          Hola, {(user?.user_metadata?.full_name as string | undefined) ?? "de nuevo"}
-        </h1>
-        <p className="text-[var(--foreground)]/70">
-          Estás en <strong>{organization?.name}</strong> como{" "}
-          {roleLabel(membership.role)}.
-        </p>
+      <div className="flex flex-col gap-4 rounded-2xl bg-forest px-6 py-7 text-white sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-[#9fd4b3] uppercase">
+            {organization?.name}
+          </p>
+          <h1 className="font-display text-[clamp(26px,3.4vw,40px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
+            Hola, {(user?.user_metadata?.full_name as string | undefined) ?? "de nuevo"}
+          </h1>
+          <p className="mt-1 text-sm text-[#d9eadf]">
+            Estás como {roleLabel(membership.role)}.
+          </p>
+        </div>
+
+        {canManage ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/dashboard/torneos/nuevo" className={BUTTON_PRIMARY}>
+              Nuevo torneo
+            </Link>
+            <Link
+              href="/dashboard/miembros"
+              className="inline-flex items-center justify-center rounded-full border border-white/30 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Invitar miembro
+            </Link>
+            <Link
+              href="/dashboard/canchas"
+              className="inline-flex items-center justify-center rounded-full border border-white/30 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Canchas
+            </Link>
+          </div>
+        ) : null}
       </div>
 
-      {canManage ? (
-        <section className="flex flex-wrap gap-3">
-          <Link
-            href="/dashboard/torneos/nuevo"
-            className="rounded-full bg-[var(--color-amber)] px-4 py-2 text-sm font-medium text-[var(--color-amber-ink)]"
-          >
-            Nuevo torneo
-          </Link>
-          <Link
-            href="/dashboard/miembros"
-            className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
-          >
-            Invitar miembro
-          </Link>
-          <Link
-            href="/dashboard/canchas"
-            className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
-          >
-            Canchas
-          </Link>
-        </section>
-      ) : null}
-
-      <section className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-black/10 bg-white p-4">
-          <p className="text-xs uppercase text-[var(--foreground)]/60">
-            Torneos activos
-          </p>
-          <p className="text-2xl font-semibold">{activeTournaments.length}</p>
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
-            {activeTournaments.map((t) => (
-              <li key={t.id}>
-                <Link href={`/dashboard/torneos/${t.slug}`} className="underline">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatTile label="Torneos activos" value={activeTournaments.length}>
+          {activeTournaments.length === 0 ? (
+            <span className="text-zinc-500">Ninguno por ahora.</span>
+          ) : (
+            activeTournaments.map((t) => (
+              <span key={t.id}>
+                <Link href={`/dashboard/torneos/${t.slug}`} className={LINK_SUBTLE}>
                   {t.name}
                 </Link>{" "}
                 — {statusLabel(t.status)}
-              </li>
-            ))}
-            {activeTournaments.length === 0 ? (
-              <li className="text-[var(--foreground)]/60">Ninguno por ahora.</li>
-            ) : null}
-          </ul>
-        </div>
+              </span>
+            ))
+          )}
+        </StatTile>
 
-        <div className="rounded-xl border border-black/10 bg-white p-4">
-          <p className="text-xs uppercase text-[var(--foreground)]/60">
-            Equipos registrados
-          </p>
-          <p className="text-2xl font-semibold">{registeredTeamsCount}</p>
-          <p className="mt-2 text-sm text-[var(--foreground)]/60">
+        <StatTile label="Equipos registrados" value={registeredTeamsCount}>
+          <span className="text-zinc-500">
             Con inscripción activa en algún torneo de la organización.
-          </p>
-        </div>
+          </span>
+        </StatTile>
 
-        <div className="rounded-xl border border-black/10 bg-white p-4">
-          <p className="text-xs uppercase text-[var(--foreground)]/60">
-            Inscripciones pendientes
-          </p>
-          <p className="text-2xl font-semibold">{pendingRegistrations.length}</p>
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
-            {pendingRegistrations.slice(0, 5).map((r) => (
-              <li key={r.id}>
+        <StatTile label="Inscripciones pendientes" value={pendingRegistrations.length}>
+          {pendingRegistrations.length === 0 ? (
+            <span className="text-zinc-500">Ninguna pendiente.</span>
+          ) : (
+            pendingRegistrations.slice(0, 5).map((r) => (
+              <span key={r.id}>
                 {r.teams?.name ?? "Equipo sin nombre"} —{" "}
                 <Link
                   href={`/dashboard/torneos/${tournamentById.get(r.tournament_id)?.slug}/inscripciones`}
-                  className="underline"
+                  className={LINK_SUBTLE}
                 >
                   {tournamentById.get(r.tournament_id)?.name}
                 </Link>
-              </li>
-            ))}
-            {pendingRegistrations.length === 0 ? (
-              <li className="text-[var(--foreground)]/60">Ninguna pendiente.</li>
-            ) : null}
-          </ul>
-        </div>
+              </span>
+            ))
+          )}
+        </StatTile>
 
-        <div className="rounded-xl border border-black/10 bg-white p-4">
-          <p className="text-xs uppercase text-[var(--foreground)]/60">
-            Pagos de arbitraje pendientes
-          </p>
-          <p className="text-2xl font-semibold">
-            {Array.from(pendingFeesByTournament.values()).reduce((a, b) => a + b, 0)}
-          </p>
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
-            {Array.from(pendingFeesByTournament.entries()).map(([tournamentId, count]) => (
-              <li key={tournamentId}>
+        <StatTile
+          label="Pagos de arbitraje pendientes"
+          value={Array.from(pendingFeesByTournament.values()).reduce((a, b) => a + b, 0)}
+        >
+          {pendingFeesByTournament.size === 0 ? (
+            <span className="text-zinc-500">Ninguno pendiente.</span>
+          ) : (
+            Array.from(pendingFeesByTournament.entries()).map(([tournamentId, count]) => (
+              <span key={tournamentId}>
                 <Link
                   href={`/dashboard/torneos/${tournamentById.get(tournamentId)?.slug}/arbitraje`}
-                  className="underline"
+                  className={LINK_SUBTLE}
                 >
                   {tournamentById.get(tournamentId)?.name}
                 </Link>{" "}
                 — {count} {count === 1 ? "pendiente" : "pendientes"}
-              </li>
-            ))}
-            {pendingFeesByTournament.size === 0 ? (
-              <li className="text-[var(--foreground)]/60">Ninguno pendiente.</li>
-            ) : null}
-          </ul>
-        </div>
+              </span>
+            ))
+          )}
+        </StatTile>
 
-        <div className="rounded-xl border border-black/10 bg-white p-4">
-          <p className="text-xs uppercase text-[var(--foreground)]/60">
-            Próximos partidos
-          </p>
-          <p className="text-2xl font-semibold">{upcomingMatches.length}</p>
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
-            {upcomingMatches.map((m) => (
-              <li key={m.id}>
-                {matchLabel(m)} —{" "}
-                {new Date(m.scheduled_at!).toLocaleString("es-MX")}
-              </li>
-            ))}
-            {upcomingMatches.length === 0 ? (
-              <li className="text-[var(--foreground)]/60">Ninguno programado.</li>
-            ) : null}
-          </ul>
-        </div>
+        <StatTile label="Próximos partidos" value={upcomingMatches.length}>
+          {upcomingMatches.length === 0 ? (
+            <span className="text-zinc-500">Ninguno programado.</span>
+          ) : (
+            upcomingMatches.map((m) => (
+              <span key={m.id}>
+                {matchLabel(m)} — {new Date(m.scheduled_at!).toLocaleString("es-MX")}
+              </span>
+            ))
+          )}
+        </StatTile>
 
-        <div className="rounded-xl border border-black/10 bg-white p-4">
-          <p className="text-xs uppercase text-[var(--foreground)]/60">
-            Partidos pendientes de resultado
-          </p>
-          <p className="text-2xl font-semibold">{pendingResultMatches.length}</p>
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
-            {pendingResultMatches.slice(0, 5).map((m) => (
-              <li key={m.id}>
+        <StatTile
+          label="Partidos pendientes de resultado"
+          value={pendingResultMatches.length}
+        >
+          {pendingResultMatches.length === 0 ? (
+            <span className="text-zinc-500">Ninguno pendiente.</span>
+          ) : (
+            pendingResultMatches.slice(0, 5).map((m) => (
+              <span key={m.id}>
                 <Link
                   href={`/dashboard/torneos/${tournamentById.get(m.tournament_id)?.slug}/partidos/${m.id}`}
-                  className="underline"
+                  className={LINK_SUBTLE}
                 >
                   {matchLabel(m)}
                 </Link>
-              </li>
-            ))}
-            {pendingResultMatches.length === 0 ? (
-              <li className="text-[var(--foreground)]/60">Ninguno pendiente.</li>
-            ) : null}
-          </ul>
-        </div>
+              </span>
+            ))
+          )}
+        </StatTile>
       </section>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/auth/form-field";
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { inviteMember } from "./actions";
 
@@ -22,23 +23,21 @@ export function InviteMemberForm({
       <FormField name="email" label="Correo de la persona" type="email" />
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Rol</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+          Rol
+        </span>
         <select
           name="role"
           required
           defaultValue="manager"
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           <option value="manager">Gestor</option>
           <option value="referee">Árbitro</option>
         </select>
       </label>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="rounded-full bg-[var(--color-amber)] px-6 py-2 font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
-      >
+      <button type="submit" disabled={isPending} className={BUTTON_PRIMARY}>
         {isPending ? "Invitando..." : "Invitar"}
       </button>
 
@@ -46,7 +45,7 @@ export function InviteMemberForm({
         <p className="text-sm text-red-600">{state.error}</p>
       ) : null}
       {state?.inviteUrl ? (
-        <p className="text-sm text-[var(--color-grass)]">
+        <p className="text-sm font-semibold text-grass">
           Comparte este enlace: <code>{state.inviteUrl}</code>
         </p>
       ) : null}

@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
+
 import { generateSchedule } from "./actions";
 
 export function GenerateScheduleButton({
@@ -25,7 +27,7 @@ export function GenerateScheduleButton({
             setError(result?.error ?? null);
           })
         }
-        className="w-fit rounded-full bg-[var(--color-amber)] px-5 py-2 text-sm font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
+        className={`w-fit ${BUTTON_PRIMARY}`}
       >
         {isPending ? "Generando..." : "Generar calendario automáticamente"}
       </button>

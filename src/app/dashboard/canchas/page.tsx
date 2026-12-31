@@ -1,3 +1,4 @@
+import { EmptyState, Panel, PageHeading, Pill } from "@/components/dashboard/ui";
 import { FIELD_TYPE_LABELS } from "@/lib/scheduling/labels";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,51 +35,49 @@ export default async function CanchasPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <div className="flex flex-col gap-10">
-      <section>
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
-          Canchas
-        </h1>
-        <ul className="mt-4 flex flex-col gap-3">
-          {fields?.map((field) => (
-            <li
-              key={field.id}
-              className="flex flex-col gap-2 rounded-lg border border-black/10 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div>
-                <p className="font-medium">{field.name}</p>
-                <p className="text-sm text-[var(--foreground)]/60">
-                  {field.field_type
-                    ? FIELD_TYPE_LABELS[
-                        field.field_type as keyof typeof FIELD_TYPE_LABELS
-                      ]
-                    : "Sin formato definido"}
-                </p>
-              </div>
-              {canManage ? (
-                <EditFieldForm
-                  fieldId={field.id}
-                  name={field.name}
-                  fieldType={field.field_type}
-                />
-              ) : null}
-            </li>
-          ))}
-          {fields?.length === 0 ? (
-            <li className="text-sm text-[var(--foreground)]/60">
-              Todavía no hay canchas registradas.
-            </li>
-          ) : null}
-        </ul>
-      </section>
+    <div className="flex flex-col gap-8">
+      <PageHeading title="Canchas" />
+
+      {fields?.length === 0 ? (
+        <EmptyState>Todavía no hay canchas registradas.</EmptyState>
+      ) : (
+        <Panel className="p-0">
+          <ul className="divide-y divide-zinc-100">
+            {fields?.map((field) => (
+              <li
+                key={field.id}
+                className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="font-semibold text-forest">{field.name}</span>
+                  {field.field_type ? (
+                    <Pill tone="amber">
+                      {FIELD_TYPE_LABELS[field.field_type as keyof typeof FIELD_TYPE_LABELS]}
+                    </Pill>
+                  ) : (
+                    <Pill>Sin formato</Pill>
+                  )}
+                </div>
+                {canManage ? (
+                  <EditFieldForm
+                    fieldId={field.id}
+                    name={field.name}
+                    fieldType={field.field_type}
+                  />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       {canManage ? (
-        <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl text-[var(--color-forest)]">
+        <Panel className="flex flex-col gap-4">
+          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
             Agregar cancha
           </h2>
           <CreateFieldForm organizationId={ownMembership.organization_id} />
-        </section>
+        </Panel>
       ) : null}
     </div>
   );

@@ -1,7 +1,9 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { EmptyState, Panel, Pill } from "@/components/dashboard/ui";
 import { createClient } from "@/lib/supabase/server";
+
+import { TournamentTabs } from "../tournament-tabs";
 
 export const instant = false;
 
@@ -155,80 +157,85 @@ export default async function RefereeFeesPage({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
-        <Link href={`/dashboard/torneos/${slug}`} className="text-sm underline">
-          ← {tournament.name}
-        </Link>
-        <h1 className="mt-2 font-display text-2xl text-[var(--color-forest)]">
-          Arbitraje — {tournament.name}
+        <p className="text-xs font-semibold tracking-wide text-grass uppercase">
+          {tournament.name}
+        </p>
+        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
+          Arbitraje
         </h1>
-        <p className="text-sm text-[var(--foreground)]/60">
+        <p className="mt-1 text-sm text-zinc-600">
           Adeudos de arbitraje por equipo. La plataforma solo registra el
           estado del pago — no procesa ni transfiere dinero.
         </p>
       </div>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg text-[var(--color-forest)]">
+      <TournamentTabs slug={slug} active="arbitraje" />
+
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Adeudos por equipo
         </h2>
         {totalsByTeam.size === 0 ? (
-          <p className="text-sm text-[var(--foreground)]/60">
-            Ningún equipo tiene adeudo pendiente de arbitraje.
-          </p>
+          <EmptyState>Ningún equipo tiene adeudo pendiente de arbitraje.</EmptyState>
         ) : (
-          <ul className="flex flex-col gap-1 text-sm">
-            {Array.from(totalsByTeam.values()).map((team) => (
-              <li key={team.name} className="flex justify-between">
-                <span>{team.name}</span>
-                <span className="font-medium">${team.pending.toFixed(2)}</span>
-              </li>
-            ))}
-          </ul>
+          <Panel className="p-0">
+            <ul className="divide-y divide-zinc-100 text-sm">
+              {Array.from(totalsByTeam.values()).map((team) => (
+                <li
+                  key={team.name}
+                  className="flex items-center justify-between px-5 py-2.5"
+                >
+                  <span className="font-semibold text-forest">{team.name}</span>
+                  <span className="font-mono text-zinc-700">
+                    ${team.pending.toFixed(2)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
         )}
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg text-[var(--color-forest)]">
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Detalle por partido
         </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead>
-              <tr className="text-left text-[var(--foreground)]/60">
-                <th className="py-1 pr-3">Equipo</th>
-                <th className="py-1 pr-3">Partido</th>
-                <th className="py-1 pr-3">Importe</th>
-                <th className="py-1 pr-3">Pagado</th>
-                <th className="py-1">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} className="border-t border-black/10">
-                  <td className="py-2 pr-3">{row.teamName}</td>
-                  <td className="py-2 pr-3">vs {row.opponentName}</td>
-                  <td className="py-2 pr-3">${Number(row.amount).toFixed(2)}</td>
-                  <td className="py-2 pr-3">${row.paid.toFixed(2)}</td>
-                  <td className="py-2">
-                    {STATUS_LABELS[row.status] ?? row.status}
-                  </td>
+        {rows.length === 0 ? (
+          <EmptyState>Sin arbitraje configurado todavía en ningún partido.</EmptyState>
+        ) : (
+          <Panel className="overflow-x-auto p-0">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-zinc-200 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+                  <th className="py-3 pr-3 pl-5">Equipo</th>
+                  <th className="py-3 pr-3">Partido</th>
+                  <th className="py-3 pr-3">Importe</th>
+                  <th className="py-3 pr-3">Pagado</th>
+                  <th className="py-3 pr-5">Estado</th>
                 </tr>
-              ))}
-              {rows.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="py-2 text-[var(--foreground)]/60"
-                  >
-                    Sin arbitraje configurado todavía en ningún partido.
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id} className="border-b border-zinc-100 last:border-0">
+                    <td className="py-2.5 pr-3 pl-5 font-semibold text-forest">
+                      {row.teamName}
+                    </td>
+                    <td className="py-2.5 pr-3 text-zinc-600">vs {row.opponentName}</td>
+                    <td className="py-2.5 pr-3 font-mono">
+                      ${Number(row.amount).toFixed(2)}
+                    </td>
+                    <td className="py-2.5 pr-3 font-mono">${row.paid.toFixed(2)}</td>
+                    <td className="py-2.5 pr-5">
+                      <Pill>{STATUS_LABELS[row.status] ?? row.status}</Pill>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Panel>
+        )}
       </section>
     </div>
   );

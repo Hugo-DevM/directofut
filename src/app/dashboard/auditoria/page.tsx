@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { EmptyState, PageHeading, Panel } from "@/components/dashboard/ui";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -37,38 +38,31 @@ export default async function AuditoriaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
-          Auditoría
-        </h1>
-        <p className="text-sm text-[var(--foreground)]/60">
-          Registro de operaciones administrativas sensibles: miembros
-          removidos, pagos de inscripción y de arbitraje confirmados.
-        </p>
-      </div>
+      <PageHeading
+        title="Auditoría"
+        description="Registro de operaciones administrativas sensibles: miembros removidos, pagos de inscripción y de arbitraje confirmados."
+      />
 
-      <ul className="flex flex-col gap-2">
-        {(logs ?? []).map((log) => {
-          const author = log.profiles as unknown as AuthorRef;
-          return (
-            <li
-              key={log.id}
-              className="rounded-lg border border-black/10 bg-white px-4 py-3 text-sm"
-            >
-              <p>{log.summary}</p>
-              <p className="mt-1 text-xs text-[var(--foreground)]/60">
-                {new Date(log.created_at).toLocaleString("es-MX")} —{" "}
-                {author?.full_name ?? "Sistema"}
-              </p>
-            </li>
-          );
-        })}
-        {(logs ?? []).length === 0 ? (
-          <li className="text-sm text-[var(--foreground)]/60">
-            Sin operaciones registradas todavía.
-          </li>
-        ) : null}
-      </ul>
+      {(logs ?? []).length === 0 ? (
+        <EmptyState>Sin operaciones registradas todavía.</EmptyState>
+      ) : (
+        <Panel className="p-0">
+          <ul className="divide-y divide-zinc-100">
+            {(logs ?? []).map((log) => {
+              const author = log.profiles as unknown as AuthorRef;
+              return (
+                <li key={log.id} className="px-5 py-3 text-sm">
+                  <p className="text-zinc-800">{log.summary}</p>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    {new Date(log.created_at).toLocaleString("es-MX")} —{" "}
+                    {author?.full_name ?? "Sistema"}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
     </div>
   );
 }

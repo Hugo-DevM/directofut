@@ -2,6 +2,8 @@
 
 import { useTransition } from "react";
 
+import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
+
 import { updateMatchStatus } from "./actions";
 
 const TRANSITIONS: Record<string, { to: string; label: string }[]> = {
@@ -55,7 +57,7 @@ export function MatchStatusActions({
               );
             })
           }
-          className="rounded-full border border-black/15 px-3 py-1 text-xs font-medium disabled:opacity-60"
+          className={BUTTON_GHOST_SM}
         >
           {option.label}
         </button>

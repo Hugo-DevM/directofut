@@ -1,5 +1,8 @@
 "use client";
 
+import { ShareNetwork } from "@phosphor-icons/react/dist/ssr";
+
+import { BUTTON_GHOST_SM_ON_DARK } from "@/components/dashboard/ui";
 import { buildWhatsAppShareUrl } from "@/lib/whatsapp";
 
 export function ShareTournamentButton({
@@ -19,8 +22,9 @@ export function ShareTournamentButton({
     <button
       type="button"
       onClick={handleShare}
-      className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium"
+      className={`${BUTTON_GHOST_SM_ON_DARK} gap-1.5`}
     >
+      <ShareNetwork aria-hidden weight="bold" size={14} />
       Compartir
     </button>
   );

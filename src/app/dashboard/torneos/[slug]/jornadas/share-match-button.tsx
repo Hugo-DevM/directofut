@@ -39,7 +39,11 @@ export function ShareMatchButton({
   }
 
   return (
-    <button type="button" onClick={handleShare} className="text-xs underline">
+    <button
+      type="button"
+      onClick={handleShare}
+      className="text-xs font-semibold text-grass underline underline-offset-4"
+    >
       Compartir por WhatsApp
     </button>
   );

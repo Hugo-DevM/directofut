@@ -1,8 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 
+import { BUTTON_GHOST_SM, EmptyState, Pill } from "@/components/dashboard/ui";
 import { registrationStatusLabel } from "@/lib/registrations/labels";
 import { createClient } from "@/lib/supabase/server";
 
+import { TournamentTabs } from "../tournament-tabs";
 import { reviewRegistration } from "./actions";
 import { ConfirmPaymentForm } from "./confirm-payment-form";
 
@@ -56,79 +58,77 @@ export default async function InscripcionesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-2xl text-[var(--color-forest)]">
-        Inscripciones — {tournament.name}
-      </h1>
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-grass uppercase">
+          {tournament.name}
+        </p>
+        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
+          Inscripciones
+        </h1>
+      </div>
 
-      <ul className="flex flex-col gap-3">
-        {registrations?.map((registration) => {
-          const team = registration.teams as unknown as TeamRef;
+      <TournamentTabs slug={slug} active="inscripciones" />
 
-          return (
-            <li
-              key={registration.id}
-              className="flex flex-col gap-3 rounded-lg border border-black/10 bg-white px-4 py-3"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-medium">{team?.name}</span>
-                <span className="text-sm text-[var(--foreground)]/60">
-                  {registrationStatusLabel(registration.status)}
-                </span>
-              </div>
+      {registrations?.length === 0 ? (
+        <EmptyState>Todavía no hay solicitudes de inscripción.</EmptyState>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {registrations?.map((registration) => {
+            const team = registration.teams as unknown as TeamRef;
 
-              {registration.status === "pendiente" ? (
-                <div className="flex gap-3">
-                  <form
-                    action={reviewRegistration.bind(
-                      null,
-                      registration.id,
-                      slug,
-                      "aprobada",
-                      hasFee,
-                    )}
-                  >
-                    <button
-                      type="submit"
-                      className="rounded-full border border-black/15 px-4 py-1.5 text-sm"
-                    >
-                      Aprobar
-                    </button>
-                  </form>
-                  <form
-                    action={reviewRegistration.bind(
-                      null,
-                      registration.id,
-                      slug,
-                      "rechazada",
-                      hasFee,
-                    )}
-                  >
-                    <button
-                      type="submit"
-                      className="rounded-full border border-black/15 px-4 py-1.5 text-sm"
-                    >
-                      Rechazar
-                    </button>
-                  </form>
+            return (
+              <li
+                key={registration.id}
+                className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold">{team?.name}</span>
+                  <Pill>{registrationStatusLabel(registration.status)}</Pill>
                 </div>
-              ) : null}
 
-              {registration.status === "pendiente_pago" ? (
-                <ConfirmPaymentForm
-                  registrationId={registration.id}
-                  slug={slug}
-                  defaultAmount={tournament.registration_fee ?? undefined}
-                />
-              ) : null}
-            </li>
-          );
-        })}
-        {registrations?.length === 0 ? (
-          <li className="text-sm text-[var(--foreground)]/60">
-            Todavía no hay solicitudes de inscripción.
-          </li>
-        ) : null}
-      </ul>
+                {registration.status === "pendiente" ? (
+                  <div className="flex gap-2">
+                    <form
+                      action={reviewRegistration.bind(
+                        null,
+                        registration.id,
+                        slug,
+                        "aprobada",
+                        hasFee,
+                      )}
+                    >
+                      <button type="submit" className={BUTTON_GHOST_SM}>
+                        Aprobar
+                      </button>
+                    </form>
+                    <form
+                      action={reviewRegistration.bind(
+                        null,
+                        registration.id,
+                        slug,
+                        "rechazada",
+                        hasFee,
+                      )}
+                    >
+                      <button type="submit" className={BUTTON_GHOST_SM}>
+                        Rechazar
+                      </button>
+                    </form>
+                  </div>
+                ) : null}
+
+                {registration.status === "pendiente_pago" ? (
+                  <ConfirmPaymentForm
+                    registrationId={registration.id}
+                    slug={slug}
+                    defaultAmount={tournament.registration_fee ?? undefined}
+                  />
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

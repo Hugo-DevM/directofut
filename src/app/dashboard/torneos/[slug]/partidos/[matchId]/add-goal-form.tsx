@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 
+import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
+
 import { addMatchGoal } from "./actions";
 
 type Option = { id: string; label: string };
@@ -28,15 +30,15 @@ export function AddGoalForm({
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-lg border border-dashed border-black/15 p-3 sm:flex-row sm:flex-wrap sm:items-end"
+      className="flex flex-col gap-3 rounded-2xl border border-dashed border-zinc-300 p-4 sm:flex-row sm:flex-wrap sm:items-end"
     >
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Equipo</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Equipo</span>
         <select
           name="teamRegistrationId"
           value={teamRegistrationId}
           onChange={(e) => setTeamRegistrationId(e.target.value)}
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           {teamOptions.map((option) => (
             <option key={option.id} value={option.id}>
@@ -47,10 +49,10 @@ export function AddGoalForm({
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Jugador</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Jugador</span>
         <select
           name="playerId"
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           <option value="">Autogol / sin identificar</option>
           {playerOptions.map((option) => (
@@ -62,20 +64,20 @@ export function AddGoalForm({
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Minuto</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Minuto</span>
         <input
           name="minute"
           type="number"
           min={0}
           max={130}
-          className="w-20 rounded-lg border border-black/15 px-3 py-2"
+          className="w-20 rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         />
       </label>
 
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium disabled:opacity-60"
+        className={BUTTON_GHOST_SM}
       >
         {isPending ? "Agregando..." : "Agregar gol"}
       </button>

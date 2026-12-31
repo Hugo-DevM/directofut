@@ -15,14 +15,16 @@ export function FormField({
 }) {
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-[var(--foreground)]/80">{label}</span>
+      <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+        {label}
+      </span>
       <input
         name={name}
         type={type}
         required={required}
         autoComplete={autoComplete}
         defaultValue={defaultValue}
-        className="rounded-lg border border-black/15 px-3 py-2 outline-none focus-visible:border-[var(--color-grass)]"
+        className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus-visible:border-grass"
       />
     </label>
   );

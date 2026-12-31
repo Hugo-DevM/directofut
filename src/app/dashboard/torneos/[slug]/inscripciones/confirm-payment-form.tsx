@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { FormField } from "@/components/auth/form-field";
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { confirmRegistrationPayment } from "./actions";
 
@@ -25,7 +26,7 @@ export function ConfirmPaymentForm({
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 border-t border-black/10 pt-3 sm:flex-row sm:items-end sm:flex-wrap"
+      className="flex flex-col gap-3 border-t border-zinc-200 pt-3 sm:flex-row sm:items-end sm:flex-wrap"
     >
       <FormField
         name="amount"
@@ -39,7 +40,7 @@ export function ConfirmPaymentForm({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full bg-[var(--color-amber)] px-4 py-1.5 text-sm font-medium text-[var(--color-amber-ink)] disabled:opacity-60"
+        className={BUTTON_PRIMARY}
       >
         {isPending ? "Confirmando..." : "Confirmar pago"}
       </button>

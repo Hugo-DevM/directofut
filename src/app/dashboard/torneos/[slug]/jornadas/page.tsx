@@ -1,15 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { EmptyState, Panel, Pill } from "@/components/dashboard/ui";
 import { FIELD_TYPE_LABELS } from "@/lib/scheduling/labels";
 import { createClient } from "@/lib/supabase/server";
 
+import { TournamentTabs } from "../tournament-tabs";
 import { CreateMatchdayForm } from "./create-matchday-form";
 import { CreateMatchForm } from "./create-match-form";
 import { EditMatchForm } from "./edit-match-form";
 import { GenerateScheduleButton } from "./generate-schedule-button";
 import { MatchStatusActions } from "./match-status-actions";
 import { ShareMatchButton } from "./share-match-button";
+
+const STATUS_LABELS: Record<string, string> = {
+  programado: "Programado",
+  confirmado: "Confirmado",
+  jugado: "Jugado",
+  suspendido: "Suspendido",
+  cancelado: "Cancelado",
+};
 
 export const instant = false;
 
@@ -149,28 +159,34 @@ export default async function JornadasPage({
     return (
       <li
         key={match.id}
-        className="flex flex-col gap-1 rounded-lg border border-black/10 bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
-          <p className="font-medium">
-            {home}
-            {match.home_score !== null && match.away_score !== null
-              ? ` ${match.home_score} - ${match.away_score} `
-              : " vs "}
-            {away}
+          <p className="flex flex-wrap items-center gap-2 font-semibold text-forest">
+            <span>{home}</span>
+            {match.home_score !== null && match.away_score !== null ? (
+              <span className="font-mono text-base tracking-[-0.02em]">
+                {match.home_score} – {match.away_score}
+              </span>
+            ) : (
+              <span className="text-zinc-400">vs</span>
+            )}
+            <span>{away}</span>
           </p>
-          <p className="text-[var(--foreground)]/60">
+          <p className="mt-0.5 text-zinc-500">
             {match.scheduled_at
               ? new Date(match.scheduled_at).toLocaleString("es-MX")
               : "Sin horario"}
             {field ? ` · ${field}` : ""}
-            {referee ? ` · Árbitro: ${referee}` : ""} · {match.status}
+            {referee ? ` · Árbitro: ${referee}` : ""}
+            {" · "}
+            <Pill>{STATUS_LABELS[match.status] ?? match.status}</Pill>
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-1 flex flex-wrap items-center gap-3">
             {canCaptureResult ? (
               <Link
                 href={`/dashboard/torneos/${slug}/partidos/${match.id}`}
-                className="text-xs underline"
+                className="text-xs font-semibold text-grass underline underline-offset-4"
               >
                 Capturar resultado
               </Link>
@@ -211,10 +227,17 @@ export default async function JornadasPage({
   }
 
   return (
-    <div className="flex flex-col gap-10">
-      <h1 className="font-display text-2xl text-[var(--color-forest)]">
-        Jornadas — {tournament.name}
-      </h1>
+    <div className="flex flex-col gap-8">
+      <div>
+        <p className="text-xs font-semibold tracking-wide text-grass uppercase">
+          {tournament.name}
+        </p>
+        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
+          Jornadas
+        </h1>
+      </div>
+
+      <TournamentTabs slug={slug} active="jornadas" />
 
       {canManage && (matches ?? []).length === 0 ? (
         <GenerateScheduleButton tournamentId={tournament.id} slug={slug} />
@@ -222,18 +245,16 @@ export default async function JornadasPage({
 
       {matchdays?.map((matchday) => (
         <section key={matchday.id} className="flex flex-col gap-3">
-          <h2 className="font-display text-xl text-[var(--color-forest)]">
+          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
             Jornada {matchday.number}
             {matchday.name ? ` — ${matchday.name}` : ""}
           </h2>
           <ul className="flex flex-col gap-2">
             {(matchesByMatchday.get(matchday.id) ?? []).map(renderMatch)}
-            {(matchesByMatchday.get(matchday.id) ?? []).length === 0 ? (
-              <li className="text-sm text-[var(--foreground)]/60">
-                Sin partidos todavía.
-              </li>
-            ) : null}
           </ul>
+          {(matchesByMatchday.get(matchday.id) ?? []).length === 0 ? (
+            <EmptyState>Sin partidos todavía.</EmptyState>
+          ) : null}
           {canManage ? (
             <CreateMatchForm
               tournamentId={tournament.id}
@@ -248,17 +269,15 @@ export default async function JornadasPage({
       ))}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl text-[var(--color-forest)]">
+        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Partidos sin jornada
         </h2>
         <ul className="flex flex-col gap-2">
           {(matchesByMatchday.get(null) ?? []).map(renderMatch)}
-          {(matchesByMatchday.get(null) ?? []).length === 0 ? (
-            <li className="text-sm text-[var(--foreground)]/60">
-              Sin partidos sueltos todavía.
-            </li>
-          ) : null}
         </ul>
+        {(matchesByMatchday.get(null) ?? []).length === 0 ? (
+          <EmptyState>Sin partidos sueltos todavía.</EmptyState>
+        ) : null}
         {canManage ? (
           <CreateMatchForm
             tournamentId={tournament.id}
@@ -272,12 +291,12 @@ export default async function JornadasPage({
       </section>
 
       {canManage ? (
-        <section className="flex flex-col gap-4">
-          <h2 className="font-display text-xl text-[var(--color-forest)]">
+        <Panel className="flex flex-col gap-4">
+          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
             Crear jornada
           </h2>
           <CreateMatchdayForm tournamentId={tournament.id} slug={slug} />
-        </section>
+        </Panel>
       ) : null}
     </div>
   );

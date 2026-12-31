@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 
+import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
 import { FIELD_TYPE_LABELS } from "@/lib/scheduling/labels";
 import { FIELD_TYPE_OPTIONS } from "@/lib/validations/scheduling";
 
@@ -33,7 +34,7 @@ export function EditFieldForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs underline"
+        className="text-xs font-semibold text-grass underline underline-offset-4"
       >
         Editar
       </button>
@@ -46,22 +47,22 @@ export function EditFieldForm({
       className="flex flex-col gap-3 sm:flex-row sm:items-end"
     >
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Nombre</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Nombre</span>
         <input
           name="name"
           type="text"
           defaultValue={name}
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         />
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-[var(--foreground)]/80">Formato</span>
+        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Formato</span>
         <select
           name="fieldType"
           defaultValue={fieldType ?? ""}
           required
-          className="rounded-lg border border-black/15 px-3 py-2"
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
         >
           <option value="" disabled>
             Selecciona...
@@ -77,7 +78,7 @@ export function EditFieldForm({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-full border border-black/15 px-4 py-2 text-sm font-medium disabled:opacity-60"
+        className={BUTTON_GHOST_SM}
       >
         {isPending ? "Guardando..." : "Guardar"}
       </button>
