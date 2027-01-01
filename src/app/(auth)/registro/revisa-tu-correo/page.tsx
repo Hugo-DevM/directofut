@@ -1,18 +1,18 @@
 import Link from "next/link";
 
+import { AuthShell } from "@/components/auth/auth-shell";
+import { LINK_SUBTLE } from "@/components/dashboard/ui";
+
 export default function RevisaTuCorreoPage() {
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-4 px-6 py-16 text-center">
-      <h1 className="font-display text-2xl text-[var(--color-forest)]">
-        Revisa tu correo
-      </h1>
-      <p className="text-[var(--foreground)]/70">
+    <AuthShell title="Revisa tu correo">
+      <p className="text-sm text-zinc-600">
         Te enviamos un enlace de confirmación. Ábrelo y después inicia
         sesión para terminar de crear tu cuenta.
       </p>
-      <Link href="/login" className="underline">
+      <Link href="/login" className={`w-fit ${LINK_SUBTLE}`}>
         Ir a iniciar sesión
       </Link>
-    </main>
+    </AuthShell>
   );
 }

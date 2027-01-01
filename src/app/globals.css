@@ -89,3 +89,46 @@
     transition: none;
   }
 }
+
+/* Confeti y sello de las escenas animadas de registro — ver
+ * src/components/auth/kit-scene.tsx */
+.auth-confetti {
+  position: absolute;
+  top: -30px;
+  border-radius: 3px;
+  opacity: 0;
+  animation-name: auth-confetti-fall;
+  animation-timing-function: cubic-bezier(0.3, 0.2, 0.7, 1);
+}
+
+@keyframes auth-confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(940px) rotate(620deg);
+  }
+}
+
+.auth-stamp {
+  animation: auth-stamp-pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes auth-stamp-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(6deg) scale(2.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-confetti,
+  .auth-stamp {
+    animation: none;
+  }
+}

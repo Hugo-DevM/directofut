@@ -1,66 +1,147 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 
-import { FormField } from "@/components/auth/form-field";
+import { AuthPasswordField, AuthTextField, AUTH_ALT_BUTTON, AUTH_SUBMIT_BUTTON } from "@/components/auth/auth-fields";
+import { AuthSceneShell } from "@/components/auth/auth-scene-shell";
+import { KitScene, type KitResultSignal } from "@/components/auth/kit-scene";
 
 import { signUpCaptain } from "../../actions";
+
+const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
 export default function RegistroEquipoPage() {
   const [state, formAction, isPending] = useActionState(signUpCaptain, null);
 
-  return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center gap-6 px-6 py-16">
-      <div>
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
-          Registra tu equipo
-        </h1>
-        <p className="mt-1 text-sm text-[var(--foreground)]/70">
-          Tu cuenta y tu equipo se crean juntos. Después podrás inscribirlo a
-          cualquier torneo publicado en el directorio.
-        </p>
-      </div>
+  const [teamName, setTeamName] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [teamError, setTeamError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [resultSignal, setResultSignal] = useState<KitResultSignal>();
+  const nonceRef = useRef(0);
 
-      <form action={formAction} className="flex flex-col gap-4">
-        <FormField
-          name="fullName"
-          label="Tu nombre completo"
-          autoComplete="name"
-        />
-        <FormField name="teamName" label="Nombre del equipo" />
-        <FormField
+  useEffect(() => {
+    if (state?.error) {
+      nonceRef.current += 1;
+      setResultSignal({ type: "fail", nonce: nonceRef.current });
+    }
+  }, [state]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const fullName = (form.elements.namedItem("fullName") as HTMLInputElement).value;
+    const team = (form.elements.namedItem("teamName") as HTMLInputElement).value;
+    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
+    const password = (form.elements.namedItem("password") as HTMLInputElement).value;
+
+    const eN = fullName.trim() ? "" : "Escribe tu nombre.";
+    const eT = team.trim() ? "" : "Ponle nombre a tu equipo.";
+    const eM = EMAIL_RE.test(email) ? "" : "Escribe un correo completo, como tu@correo.com.";
+    const eP = password.length >= 8 ? "" : "La contraseña lleva mínimo 8 caracteres.";
+    setNameError(eN);
+    setTeamError(eT);
+    setEmailError(eM);
+    setPasswordError(eP);
+
+    nonceRef.current += 1;
+    if (eN || eT || eM || eP) {
+      event.preventDefault();
+      setResultSignal({ type: "fail", nonce: nonceRef.current });
+    } else {
+      setResultSignal({ type: "ok", nonce: nonceRef.current });
+    }
+  }
+
+  return (
+    <AuthSceneShell
+      scene={<KitScene role="equipo" primaryText={teamName} resultSignal={resultSignal} />}
+      heading="Registra tu equipo"
+      subheading={
+        <>
+          ¿Ya tienes cuenta?{" "}
+          <Link href="/login" className="inline-block py-2 font-extrabold underline underline-offset-4">
+            Entra aquí
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} action={formAction} noValidate className="flex flex-col gap-3.5">
+        <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2">
+          <AuthTextField
+            name="fullName"
+            label="Tu nombre completo"
+            autoComplete="name"
+            error={nameError}
+            onChange={() => {
+              if (nameError) setNameError("");
+            }}
+          />
+          <AuthTextField
+            name="teamName"
+            label="Nombre del equipo"
+            placeholder="Atlético Los Martes"
+            error={teamError}
+            onChange={(e) => {
+              setTeamName(e.target.value);
+              if (teamError) setTeamError("");
+            }}
+          />
+        </div>
+        <AuthTextField
           name="email"
           label="Correo"
           type="email"
           autoComplete="email"
+          placeholder="tu@correo.com"
+          error={emailError}
+          onChange={() => {
+            if (emailError) setEmailError("");
+          }}
         />
-        <FormField
+        <AuthPasswordField
           name="password"
           label="Contraseña"
-          type="password"
           autoComplete="new-password"
+          error={passwordError}
+          onValueChange={() => {
+            if (passwordError) setPasswordError("");
+          }}
         />
 
+        <p className="-mt-1 text-sm text-zinc-600">
+          Al crear tu cuenta aceptas los{" "}
+          <a href="#terminos" className="font-bold">
+            términos
+          </a>{" "}
+          y el{" "}
+          <a href="#privacidad" className="font-bold">
+            aviso de privacidad
+          </a>
+          .
+        </p>
+
         {state?.error ? (
-          <p className="text-sm text-red-600">{state.error}</p>
+          <p role="alert" className="text-sm font-semibold text-[#b42318]">
+            {state.error}
+          </p>
         ) : null}
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className="mt-2 rounded-full bg-[var(--color-amber)] px-6 py-3 font-medium text-[var(--color-amber-ink)] transition disabled:opacity-60"
-        >
+        <button type="submit" disabled={isPending} className={AUTH_SUBMIT_BUTTON}>
           {isPending ? "Creando..." : "Crear equipo"}
         </button>
-      </form>
 
-      <p className="text-sm text-[var(--foreground)]/60">
-        ¿Ya tienes cuenta?{" "}
-        <Link href="/login" className="underline">
-          Inicia sesión
-        </Link>
-      </p>
-    </main>
+        <div className="flex items-center gap-3.5 font-semibold text-zinc-600">
+          <span aria-hidden="true" className="h-px flex-1 bg-zinc-300" />
+          o
+          <span aria-hidden="true" className="h-px flex-1 bg-zinc-300" />
+        </div>
+        <button type="button" className={AUTH_ALT_BUTTON}>
+          Continuar con Google
+        </button>
+      </form>
+    </AuthSceneShell>
   );
 }

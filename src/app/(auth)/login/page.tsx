@@ -1,54 +1,128 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 
-import { FormField } from "@/components/auth/form-field";
+import { AuthPasswordField, AuthTextField, AUTH_ALT_BUTTON, AUTH_SUBMIT_BUTTON } from "@/components/auth/auth-fields";
+import { AuthSceneShell } from "@/components/auth/auth-scene-shell";
+import { GoalkeeperScene, type GoalkeeperResultSignal } from "@/components/auth/goalkeeper-scene";
 
 import { signIn } from "../actions";
+
+const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState(signIn, null);
 
-  return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center gap-6 px-6 py-16">
-      <h1 className="font-display text-2xl text-[var(--color-forest)]">
-        Inicia sesión
-      </h1>
+  const [focus, setFocus] = useState<"mail" | "pass" | "">("");
+  const [mailLength, setMailLength] = useState(0);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [resultSignal, setResultSignal] = useState<GoalkeeperResultSignal>();
+  const nonceRef = useRef(0);
 
-      <form action={formAction} className="flex flex-col gap-4">
-        <FormField
+  useEffect(() => {
+    if (state?.error) {
+      nonceRef.current += 1;
+      setResultSignal({ type: "fail", nonce: nonceRef.current });
+    }
+  }, [state]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
+    const password = (form.elements.namedItem("password") as HTMLInputElement).value;
+
+    const eM = EMAIL_RE.test(email) ? "" : "Escribe un correo completo, como tu@correo.com.";
+    const eP = password.length >= 8 ? "" : "La contraseña lleva mínimo 8 caracteres.";
+    setEmailError(eM);
+    setPasswordError(eP);
+
+    nonceRef.current += 1;
+    if (eM || eP) {
+      event.preventDefault();
+      setResultSignal({ type: "fail", nonce: nonceRef.current });
+    } else {
+      setResultSignal({ type: "ok", nonce: nonceRef.current });
+    }
+  }
+
+  return (
+    <AuthSceneShell
+      scene={
+        <GoalkeeperScene
+          focus={focus}
+          mailLength={mailLength}
+          show={passwordVisible}
+          resultSignal={resultSignal}
+        />
+      }
+      heading="Entra a tu liga"
+      subheading={
+        <>
+          ¿Primera vez aquí?{" "}
+          <Link href="/registro" className="inline-block py-2 font-extrabold underline underline-offset-4">
+            Crea tu cuenta
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} action={formAction} noValidate className="flex flex-col gap-3.5">
+        <AuthTextField
           name="email"
           label="Correo"
           type="email"
           autoComplete="email"
+          placeholder="tu@correo.com"
+          error={emailError}
+          onFocus={() => setFocus("mail")}
+          onBlur={() => setFocus("")}
+          onChange={(e) => {
+            setMailLength(e.target.value.length);
+            if (emailError) setEmailError("");
+          }}
         />
-        <FormField
+        <AuthPasswordField
           name="password"
           label="Contraseña"
-          type="password"
           autoComplete="current-password"
+          error={passwordError}
+          onValueChange={() => {
+            if (passwordError) setPasswordError("");
+          }}
+          onVisibilityChange={setPasswordVisible}
+          onFocus={() => setFocus("pass")}
+          onBlur={() => setFocus("")}
         />
 
+        <a
+          href="#recuperar"
+          className="-mt-2 self-start py-2 text-[17px] font-bold underline underline-offset-4"
+        >
+          ¿Olvidaste tu contraseña?
+        </a>
+
         {state?.error ? (
-          <p className="text-sm text-red-600">{state.error}</p>
+          <p role="alert" className="text-sm font-semibold text-[#b42318]">
+            {state.error}
+          </p>
         ) : null}
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className="mt-2 rounded-full bg-[var(--color-amber)] px-6 py-3 font-medium text-[var(--color-amber-ink)] transition disabled:opacity-60"
-        >
+        <button type="submit" disabled={isPending} className={AUTH_SUBMIT_BUTTON}>
           {isPending ? "Entrando..." : "Entrar"}
         </button>
-      </form>
 
-      <p className="text-sm text-[var(--foreground)]/60">
-        ¿No tienes cuenta?{" "}
-        <Link href="/registro" className="underline">
-          Regístrate
-        </Link>
-      </p>
-    </main>
+        <div className="flex items-center gap-3.5 font-semibold text-zinc-600">
+          <span aria-hidden="true" className="h-px flex-1 bg-zinc-300" />
+          o
+          <span aria-hidden="true" className="h-px flex-1 bg-zinc-300" />
+        </div>
+        <button type="button" className={AUTH_ALT_BUTTON}>
+          Continuar con Google
+        </button>
+      </form>
+    </AuthSceneShell>
   );
 }

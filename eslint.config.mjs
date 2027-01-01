@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Activos estáticos (referencias de diseño exportadas, etc.), nunca código fuente.
+    "public/**",
   ]),
 ]);
 
