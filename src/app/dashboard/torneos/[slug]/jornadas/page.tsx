@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { EmptyState, Panel, Pill } from "@/components/dashboard/ui";
+import { TeamCrest } from "@/components/panel/crest";
+import { EmptyVoid, PanelCard, PanelPageHeading } from "@/components/panel/layout";
+import { StatusPill } from "@/components/panel/status-pill";
+import { teamColors, teamInitials } from "@/lib/panel/crest";
 import { FIELD_TYPE_LABELS } from "@/lib/scheduling/labels";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,6 +22,14 @@ const STATUS_LABELS: Record<string, string> = {
   jugado: "Jugado",
   suspendido: "Suspendido",
   cancelado: "Cancelado",
+};
+
+const STATUS_TONES: Record<string, "amber" | "forest" | "neutral" | "red"> = {
+  programado: "amber",
+  confirmado: "amber",
+  jugado: "forest",
+  suspendido: "neutral",
+  cancelado: "red",
 };
 
 export const instant = false;
@@ -148,8 +159,8 @@ export default async function JornadasPage({
   }
 
   function renderMatch(match: MatchRow) {
-    const home = teamNameByRegistrationId.get(match.home_registration_id);
-    const away = teamNameByRegistrationId.get(match.away_registration_id);
+    const home = teamNameByRegistrationId.get(match.home_registration_id) ?? "Equipo sin nombre";
+    const away = teamNameByRegistrationId.get(match.away_registration_id) ?? "Equipo sin nombre";
     const field = match.field_id ? fieldNameById.get(match.field_id) : null;
     const referee = match.referee_id
       ? refereeNameById.get(match.referee_id)
@@ -157,36 +168,36 @@ export default async function JornadasPage({
     const canCaptureResult = canManage || match.referee_id === user!.id;
 
     return (
-      <li
-        key={match.id}
-        className="flex flex-col gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div>
-          <p className="flex flex-wrap items-center gap-2 font-semibold text-forest">
+      <PanelCard key={match.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-2 font-extrabold">
+            <TeamCrest initials={teamInitials(home)} {...teamColors(home)} />
             <span>{home}</span>
             {match.home_score !== null && match.away_score !== null ? (
-              <span className="font-mono text-base tracking-[-0.02em]">
+              <span className="font-mono text-lg tracking-[-0.02em]">
                 {match.home_score} – {match.away_score}
               </span>
             ) : (
               <span className="text-zinc-400">vs</span>
             )}
             <span>{away}</span>
+            <TeamCrest initials={teamInitials(away)} {...teamColors(away)} />
           </p>
-          <p className="mt-0.5 text-zinc-500">
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-zinc-600">
             {match.scheduled_at
               ? new Date(match.scheduled_at).toLocaleString("es-MX")
               : "Sin horario"}
             {field ? ` · ${field}` : ""}
             {referee ? ` · Árbitro: ${referee}` : ""}
-            {" · "}
-            <Pill>{STATUS_LABELS[match.status] ?? match.status}</Pill>
+            <StatusPill tone={STATUS_TONES[match.status] ?? "neutral"}>
+              {STATUS_LABELS[match.status] ?? match.status}
+            </StatusPill>
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-3">
             {canCaptureResult ? (
               <Link
                 href={`/dashboard/torneos/${slug}/partidos/${match.id}`}
-                className="text-xs font-semibold text-grass underline underline-offset-4"
+                className="font-bold text-grass underline underline-offset-4"
               >
                 Capturar resultado
               </Link>
@@ -196,8 +207,8 @@ export default async function JornadasPage({
                 slug={slug}
                 matchId={match.id}
                 tournamentName={tournamentName}
-                homeTeam={home ?? "Equipo sin nombre"}
-                awayTeam={away ?? "Equipo sin nombre"}
+                homeTeam={home}
+                awayTeam={away}
                 scheduledAt={match.scheduled_at}
                 fieldName={field ?? null}
               />
@@ -216,26 +227,15 @@ export default async function JornadasPage({
           ) : null}
         </div>
         {canManage ? (
-          <MatchStatusActions
-            matchId={match.id}
-            slug={slug}
-            status={match.status}
-          />
+          <MatchStatusActions matchId={match.id} slug={slug} status={match.status} />
         ) : null}
-      </li>
+      </PanelCard>
     );
   }
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <p className="text-xs font-semibold tracking-wide text-grass uppercase">
-          {tournament.name}
-        </p>
-        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
-          Jornadas
-        </h1>
-      </div>
+      <PanelPageHeading eyebrow={tournament.name} title="Jornadas" />
 
       <TournamentTabs slug={slug} active="jornadas" />
 
@@ -245,15 +245,15 @@ export default async function JornadasPage({
 
       {matchdays?.map((matchday) => (
         <section key={matchday.id} className="flex flex-col gap-3">
-          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] uppercase">
             Jornada {matchday.number}
             {matchday.name ? ` — ${matchday.name}` : ""}
           </h2>
-          <ul className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2">
             {(matchesByMatchday.get(matchday.id) ?? []).map(renderMatch)}
-          </ul>
+          </div>
           {(matchesByMatchday.get(matchday.id) ?? []).length === 0 ? (
-            <EmptyState>Sin partidos todavía.</EmptyState>
+            <EmptyVoid title="Sin partidos todavía" />
           ) : null}
           {canManage ? (
             <CreateMatchForm
@@ -269,14 +269,14 @@ export default async function JornadasPage({
       ))}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] uppercase">
           Partidos sin jornada
         </h2>
-        <ul className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           {(matchesByMatchday.get(null) ?? []).map(renderMatch)}
-        </ul>
+        </div>
         {(matchesByMatchday.get(null) ?? []).length === 0 ? (
-          <EmptyState>Sin partidos sueltos todavía.</EmptyState>
+          <EmptyVoid title="Sin partidos sueltos todavía" />
         ) : null}
         {canManage ? (
           <CreateMatchForm
@@ -291,12 +291,10 @@ export default async function JornadasPage({
       </section>
 
       {canManage ? (
-        <Panel className="flex flex-col gap-4">
-          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
-            Crear jornada
-          </h2>
+        <PanelCard className="flex flex-col gap-4">
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] uppercase">Crear jornada</h2>
           <CreateMatchdayForm tournamentId={tournament.id} slug={slug} />
-        </Panel>
+        </PanelCard>
       ) : null}
     </div>
   );

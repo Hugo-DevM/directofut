@@ -3,26 +3,72 @@
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
-import { confirmPaymentSchema } from "@/lib/validations/registration";
+import {
+  confirmPaymentSchema,
+  rejectRegistrationSchema,
+} from "@/lib/validations/registration";
 
 export async function reviewRegistration(
   registrationId: string,
   slug: string,
-  decision: "aprobada" | "rechazada",
+  decision: "aprobada",
   hasFee: boolean,
 ) {
   const supabase = await createClient();
-  const nextStatus =
-    decision === "rechazada" ? "rechazada" : hasFee ? "pendiente_pago" : "aprobada";
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const nextStatus = hasFee ? "pendiente_pago" : "aprobada";
 
   // La RLS de team_tournament_registrations exige ser owner/manager de la
   // organización dueña del torneo; si no, este update no afecta ninguna fila.
   await supabase
     .from("team_tournament_registrations")
-    .update({ status: nextStatus })
+    .update({ status: nextStatus, reviewed_by: user?.id, reviewed_at: new Date().toISOString() })
     .eq("id", registrationId);
 
   revalidatePath(`/dashboard/torneos/${slug}/inscripciones`);
+}
+
+export type RejectFormState = { error: string } | null;
+
+export async function rejectRegistration(
+  registrationId: string,
+  slug: string,
+  _prevState: RejectFormState,
+  formData: FormData,
+): Promise<RejectFormState> {
+  const parsed = rejectRegistrationSchema.safeParse({
+    reason: formData.get("reason"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Misma RLS que reviewRegistration — solo owner/manager de la
+  // organización dueña del torneo puede rechazar.
+  const { error } = await supabase
+    .from("team_tournament_registrations")
+    .update({
+      status: "rechazada",
+      notes: parsed.data.reason ?? null,
+      reviewed_by: user?.id,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", registrationId);
+
+  if (error) {
+    return { error: "No se pudo rechazar la solicitud." };
+  }
+
+  revalidatePath(`/dashboard/torneos/${slug}/inscripciones`);
+  return null;
 }
 
 export type ConfirmPaymentState = { error: string } | null;

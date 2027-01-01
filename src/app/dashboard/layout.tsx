@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 
-import { DashboardNav } from "./dashboard-nav";
+import { DashboardShell } from "./dashboard-shell";
 
 export const instant = false;
 
@@ -23,7 +23,7 @@ export default async function DashboardLayout({
 
   const { data: membership } = await supabase
     .from("organization_members")
-    .select("role, organizations(name)")
+    .select("role, organizations(name, slug)")
     .eq("user_id", user.id)
     .limit(1)
     .maybeSingle();
@@ -37,18 +37,19 @@ export default async function DashboardLayout({
   // *-a-uno y PostgREST sí entrega un objeto único.
   const organization = membership.organizations as unknown as {
     name: string;
+    slug: string;
   } | null;
 
   return (
     <div className="min-h-screen bg-surface">
-      <DashboardNav
+      <DashboardShell
         organizationName={organization?.name ?? ""}
+        organizationSlug={organization?.slug ?? null}
         role={membership.role}
         isOwner={membership.role === "owner"}
-      />
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+      >
         {children}
-      </main>
+      </DashboardShell>
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { Panel } from "@/components/dashboard/ui";
-import { FORMAT_LABELS, SEX_LABELS, statusLabel } from "@/lib/tournaments/labels";
+import { PanelCard } from "@/components/panel/layout";
+import { StatusPill } from "@/components/panel/status-pill";
+import { FORMAT_LABELS, SEX_LABELS, statusLabel, statusTone } from "@/lib/tournaments/labels";
 import { createClient } from "@/lib/supabase/server";
 
 import { updateTournament } from "../actions";
@@ -60,15 +61,13 @@ export default async function TorneoDetallePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 rounded-2xl bg-forest px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-[#9fd4b3] uppercase">
-            {statusLabel(tournament.status)}
-          </p>
+      <PanelCard dark className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <StatusPill tone={statusTone(tournament.status)}>{statusLabel(tournament.status)}</StatusPill>
           <h1 className="font-display text-[clamp(24px,3vw,34px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
             {tournament.name}
           </h1>
-          <p className="mt-1 text-sm text-[#d9eadf]">
+          <p className="text-[#d9eadf]">
             {FORMAT_LABELS[tournament.format as keyof typeof FORMAT_LABELS]} ·{" "}
             {SEX_LABELS[tournament.sex as keyof typeof SEX_LABELS]}
           </p>
@@ -83,12 +82,12 @@ export default async function TorneoDetallePage({
             />
           </div>
         ) : null}
-      </div>
+      </PanelCard>
 
       <TournamentTabs slug={tournament.slug} active="detalle" />
 
       {canManage ? (
-        <Panel>
+        <PanelCard>
           <TournamentForm
             action={boundUpdate}
             seasons={seasons ?? []}
@@ -117,7 +116,7 @@ export default async function TorneoDetallePage({
               useHeadToHeadTiebreaker: tournament.use_head_to_head_tiebreaker,
             }}
           />
-        </Panel>
+        </PanelCard>
       ) : null}
     </div>
   );

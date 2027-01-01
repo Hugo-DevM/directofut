@@ -1,4 +1,5 @@
-import { EmptyState, Panel, PageHeading, Pill } from "@/components/dashboard/ui";
+import { EmptyVoid, PanelCard, PanelPageHeading } from "@/components/panel/layout";
+import { StatusPill } from "@/components/panel/status-pill";
 import { FIELD_TYPE_LABELS } from "@/lib/scheduling/labels";
 import { createClient } from "@/lib/supabase/server";
 
@@ -36,48 +37,42 @@ export default async function CanchasPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeading title="Canchas" />
+      <PanelPageHeading title="Canchas" />
 
-      {fields?.length === 0 ? (
-        <EmptyState>Todavía no hay canchas registradas.</EmptyState>
+      {!fields || fields.length === 0 ? (
+        <EmptyVoid title="Todavía no hay canchas registradas" />
       ) : (
-        <Panel className="p-0">
-          <ul className="divide-y divide-zinc-100">
-            {fields?.map((field) => (
+        <PanelCard className="p-0">
+          <ul className="divide-y divide-zinc-200">
+            {fields.map((field) => (
               <li
                 key={field.id}
-                className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 px-6 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-semibold text-forest">{field.name}</span>
+                  <span className="font-extrabold">{field.name}</span>
                   {field.field_type ? (
-                    <Pill tone="amber">
+                    <StatusPill tone="amber">
                       {FIELD_TYPE_LABELS[field.field_type as keyof typeof FIELD_TYPE_LABELS]}
-                    </Pill>
+                    </StatusPill>
                   ) : (
-                    <Pill>Sin formato</Pill>
+                    <StatusPill>Sin formato</StatusPill>
                   )}
                 </div>
                 {canManage ? (
-                  <EditFieldForm
-                    fieldId={field.id}
-                    name={field.name}
-                    fieldType={field.field_type}
-                  />
+                  <EditFieldForm fieldId={field.id} name={field.name} fieldType={field.field_type} />
                 ) : null}
               </li>
             ))}
           </ul>
-        </Panel>
+        </PanelCard>
       )}
 
       {canManage ? (
-        <Panel className="flex flex-col gap-4">
-          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
-            Agregar cancha
-          </h2>
+        <PanelCard className="flex flex-col gap-4">
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] uppercase">Agregar cancha</h2>
           <CreateFieldForm organizationId={ownMembership.organization_id} />
-        </Panel>
+        </PanelCard>
       ) : null}
     </div>
   );

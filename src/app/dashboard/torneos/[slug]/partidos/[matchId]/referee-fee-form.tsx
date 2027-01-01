@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
+import { MoneyField, TextField } from "@/components/panel/fields";
 import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
 
 import { upsertRefereeFee } from "./actions";
@@ -21,47 +22,26 @@ export function RefereeFeeForm({
 }) {
   const boundAction = upsertRefereeFee.bind(null, matchId, slug);
   const [state, formAction, isPending] = useActionState(boundAction, null);
+  const [amount, setAmount] = useState(defaultAmount?.toString() ?? "");
 
   return (
-    <form
-      action={formAction}
-      className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
-    >
+    <form action={formAction} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
       <input type="hidden" name="teamRegistrationId" value={teamRegistrationId} />
+      <input type="hidden" name="amount" value={amount} />
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Importe</span>
-        <input
-          name="amount"
-          type="number"
-          min={0}
-          step="0.01"
-          required
-          defaultValue={defaultAmount ?? ""}
-          className="w-28 rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        />
-      </label>
+      <div className="w-32">
+        <MoneyField label="Importe" value={amount} onChange={setAmount} />
+      </div>
+      <TextField name="notes" label="Notas" defaultValue={defaultNotes ?? ""} />
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Notas</span>
-        <input
-          name="notes"
-          type="text"
-          defaultValue={defaultNotes ?? ""}
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        />
-      </label>
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className={BUTTON_GHOST_SM}
-      >
+      <button type="submit" disabled={isPending} className={BUTTON_GHOST_SM}>
         {isPending ? "Guardando..." : "Guardar importe"}
       </button>
 
       {state?.error ? (
-        <p className="w-full text-sm text-red-600">{state.error}</p>
+        <p role="alert" className="w-full font-bold text-[#b42318]">
+          {state.error}
+        </p>
       ) : null}
     </form>
   );

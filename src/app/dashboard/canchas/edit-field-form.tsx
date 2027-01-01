@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 
+import { Segmented, TextField } from "@/components/panel/fields";
 import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
 import { FIELD_TYPE_LABELS } from "@/lib/scheduling/labels";
 import { FIELD_TYPE_OPTIONS } from "@/lib/validations/scheduling";
@@ -20,6 +21,9 @@ export function EditFieldForm({
   const boundAction = updateField.bind(null, fieldId);
   const [state, formAction, isPending] = useActionState(boundAction, null);
   const [open, setOpen] = useState(false);
+  const [type, setType] = useState<(typeof FIELD_TYPE_OPTIONS)[number]>(
+    (fieldType as (typeof FIELD_TYPE_OPTIONS)[number]) ?? "fut7",
+  );
   const wasPending = useRef(false);
 
   useEffect(() => {
@@ -34,7 +38,7 @@ export function EditFieldForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs font-semibold text-grass underline underline-offset-4"
+        className="font-bold text-grass underline underline-offset-4"
       >
         Editar
       </button>
@@ -42,49 +46,25 @@ export function EditFieldForm({
   }
 
   return (
-    <form
-      action={formAction}
-      className="flex flex-col gap-3 sm:flex-row sm:items-end"
-    >
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Nombre</span>
-        <input
-          name="name"
-          type="text"
-          defaultValue={name}
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        />
-      </label>
+    <form action={formAction} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <input type="hidden" name="fieldType" value={type} />
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Formato</span>
-        <select
-          name="fieldType"
-          defaultValue={fieldType ?? ""}
-          required
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        >
-          <option value="" disabled>
-            Selecciona...
-          </option>
-          {FIELD_TYPE_OPTIONS.map((option) => (
-            <option key={option} value={option}>
-              {FIELD_TYPE_LABELS[option]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <TextField name="name" label="Nombre" defaultValue={name} />
+      <Segmented
+        label="Formato"
+        options={FIELD_TYPE_OPTIONS.map((o) => ({ value: o, label: FIELD_TYPE_LABELS[o] }))}
+        value={type}
+        onChange={setType}
+      />
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className={BUTTON_GHOST_SM}
-      >
+      <button type="submit" disabled={isPending} className={BUTTON_GHOST_SM}>
         {isPending ? "Guardando..." : "Guardar"}
       </button>
 
       {state?.error ? (
-        <p className="w-full text-sm text-red-600">{state.error}</p>
+        <p role="alert" className="w-full font-bold text-[#b42318]">
+          {state.error}
+        </p>
       ) : null}
     </form>
   );

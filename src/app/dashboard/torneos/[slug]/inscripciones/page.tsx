@@ -1,12 +1,17 @@
 import { notFound, redirect } from "next/navigation";
 
-import { BUTTON_GHOST_SM, EmptyState, Pill } from "@/components/dashboard/ui";
-import { registrationStatusLabel } from "@/lib/registrations/labels";
+import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
+import { TeamCrest } from "@/components/panel/crest";
+import { EmptyVoid, PanelCard, PanelPageHeading } from "@/components/panel/layout";
+import { StatusPill } from "@/components/panel/status-pill";
+import { registrationStatusLabel, registrationStatusTone } from "@/lib/registrations/labels";
+import { teamColors, teamInitials } from "@/lib/panel/crest";
 import { createClient } from "@/lib/supabase/server";
 
 import { TournamentTabs } from "../tournament-tabs";
 import { reviewRegistration } from "./actions";
 import { ConfirmPaymentForm } from "./confirm-payment-form";
+import { RejectRegistrationForm } from "./reject-registration-form";
 
 export const instant = false;
 
@@ -58,36 +63,35 @@ export default async function InscripcionesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-xs font-semibold tracking-wide text-grass uppercase">
-          {tournament.name}
-        </p>
-        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
-          Inscripciones
-        </h1>
-      </div>
+      <PanelPageHeading eyebrow={tournament.name} title="Inscripciones" />
 
       <TournamentTabs slug={slug} active="inscripciones" />
 
-      {registrations?.length === 0 ? (
-        <EmptyState>Todavía no hay solicitudes de inscripción.</EmptyState>
+      {!registrations || registrations.length === 0 ? (
+        <EmptyVoid
+          title="Todavía no hay solicitudes"
+          description="Comparte el enlace del torneo con los capitanes para que inscriban a sus equipos."
+        />
       ) : (
-        <ul className="flex flex-col gap-3">
-          {registrations?.map((registration) => {
+        <div className="flex flex-col gap-3">
+          {registrations.map((registration) => {
             const team = registration.teams as unknown as TeamRef;
+            const name = team?.name ?? "Equipo sin nombre";
 
             return (
-              <li
-                key={registration.id}
-                className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold">{team?.name}</span>
-                  <Pill>{registrationStatusLabel(registration.status)}</Pill>
+              <PanelCard key={registration.id} className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-3 font-extrabold">
+                    <TeamCrest initials={teamInitials(name)} {...teamColors(name)} />
+                    {name}
+                  </span>
+                  <StatusPill tone={registrationStatusTone(registration.status)}>
+                    {registrationStatusLabel(registration.status)}
+                  </StatusPill>
                 </div>
 
                 {registration.status === "pendiente" ? (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap items-start gap-2 border-t border-zinc-200 pt-3">
                     <form
                       action={reviewRegistration.bind(
                         null,
@@ -101,19 +105,7 @@ export default async function InscripcionesPage({
                         Aprobar
                       </button>
                     </form>
-                    <form
-                      action={reviewRegistration.bind(
-                        null,
-                        registration.id,
-                        slug,
-                        "rechazada",
-                        hasFee,
-                      )}
-                    >
-                      <button type="submit" className={BUTTON_GHOST_SM}>
-                        Rechazar
-                      </button>
-                    </form>
+                    <RejectRegistrationForm registrationId={registration.id} slug={slug} />
                   </div>
                 ) : null}
 
@@ -124,10 +116,10 @@ export default async function InscripcionesPage({
                     defaultAmount={tournament.registration_fee ?? undefined}
                   />
                 ) : null}
-              </li>
+              </PanelCard>
             );
           })}
-        </ul>
+        </div>
       )}
     </div>
   );

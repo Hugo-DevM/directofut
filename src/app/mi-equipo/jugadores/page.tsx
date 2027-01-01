@@ -1,17 +1,19 @@
-import { EmptyState, Panel, Pill } from "@/components/dashboard/ui";
+import { PanelPageHeading } from "@/components/panel/layout";
+import { StatusPill } from "@/components/panel/status-pill";
 import { createClient } from "@/lib/supabase/server";
 
 import { setPlayerStatus } from "./actions";
-import { AddPlayerForm } from "./add-player-form";
+import { RosterEditor, type ActiveMember } from "./roster-editor";
 
 export const instant = false;
 
-type PlayerInfo = {
-  first_name: string;
-  last_name: string;
+type MemberRow = {
+  id: string;
+  status: string;
   jersey_number: number | null;
   position: string | null;
-} | null;
+  players: { first_name: string; last_name: string } | null;
+};
 
 export default async function JugadoresPage() {
   const supabase = await createClient();
@@ -31,70 +33,66 @@ export default async function JugadoresPage() {
     return null;
   }
 
-  const { data: members } = await supabase
+  const { data: memberRows } = await supabase
     .from("team_members")
-    .select(
-      "id, status, players(first_name, last_name, jersey_number, position)",
-    )
+    .select("id, status, jersey_number, position, players(first_name, last_name)")
     .eq("team_id", team.id)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: true });
+
+  const members = (memberRows ?? []) as unknown as MemberRow[];
+  const activeMembers: ActiveMember[] = members
+    .filter((m) => m.status === "activo")
+    .map((m) => ({
+      id: m.id,
+      firstName: m.players?.first_name ?? "",
+      lastName: m.players?.last_name ?? "",
+      jerseyNumber: m.jersey_number,
+      position: m.position,
+    }));
+  const bajaMembers = members.filter((m) => m.status === "baja");
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-grass uppercase">
-            {team.name}
-          </p>
-          <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
-            Jugadores
-          </h1>
-        </div>
+    <div className="flex flex-col gap-6.5">
+      <PanelPageHeading
+        eyebrow={team.name}
+        title="Jugadores"
+        description={
+          activeMembers.length === 1
+            ? "1 en la plantilla. Toca una camiseta para editarla."
+            : `${activeMembers.length} en la plantilla. Toca una camiseta para editarla.`
+        }
+      />
 
-        {members?.length === 0 ? (
-          <EmptyState>Todavía no hay jugadores.</EmptyState>
-        ) : (
-          <Panel className="p-0">
+      <RosterEditor teamId={team.id} members={activeMembers} />
+
+      {bajaMembers.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] uppercase">
+            De baja
+          </h2>
+          <div className="rounded-2xl bg-white p-0">
             <ul className="divide-y divide-zinc-100">
-              {members?.map((member) => {
-                const player = member.players as unknown as PlayerInfo;
-                const nextStatus = member.status === "activo" ? "baja" : "activo";
-
-                return (
-                  <li
-                    key={member.id}
-                    className="flex items-center justify-between px-5 py-3"
-                  >
-                    <span className="flex items-center gap-2 font-semibold text-forest">
-                      {player?.first_name} {player?.last_name}
-                      {player?.jersey_number != null
-                        ? ` · #${player.jersey_number}`
-                        : ""}
-                      {player?.position ? ` · ${player.position}` : ""}
-                      {member.status === "baja" ? <Pill tone="red">Baja</Pill> : null}
-                    </span>
-                    <form action={setPlayerStatus.bind(null, member.id, nextStatus)}>
-                      <button
-                        type="submit"
-                        className="text-sm font-semibold text-grass underline underline-offset-4"
-                      >
-                        {member.status === "activo" ? "Dar de baja" : "Reactivar"}
-                      </button>
-                    </form>
-                  </li>
-                );
-              })}
+              {bajaMembers.map((member) => (
+                <li key={member.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <span className="flex items-center gap-2 font-semibold">
+                    {member.players?.first_name} {member.players?.last_name}
+                    {member.jersey_number != null ? ` · #${member.jersey_number}` : ""}
+                    <StatusPill tone="neutral">Baja</StatusPill>
+                  </span>
+                  <form action={setPlayerStatus.bind(null, member.id, "activo")}>
+                    <button
+                      type="submit"
+                      className="text-base font-bold text-grass underline underline-offset-4"
+                    >
+                      Reactivar
+                    </button>
+                  </form>
+                </li>
+              ))}
             </ul>
-          </Panel>
-        )}
-      </section>
-
-      <Panel className="flex flex-col gap-4">
-        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
-          Agregar jugador
-        </h2>
-        <AddPlayerForm teamId={team.id} />
-      </Panel>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

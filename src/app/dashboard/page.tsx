@@ -1,8 +1,10 @@
 import Link from "next/link";
 
-import { BUTTON_PRIMARY, LINK_SUBTLE, StatTile } from "@/components/dashboard/ui";
+import { PanelCard } from "@/components/panel/layout";
+import { StatusPill } from "@/components/panel/status-pill";
+import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 import { roleLabel } from "@/lib/auth/roles";
-import { statusLabel } from "@/lib/tournaments/labels";
+import { statusLabel, statusTone } from "@/lib/tournaments/labels";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -27,6 +29,26 @@ type MatchRow = {
 const ACTIVE_STATUSES = ["inscripciones_abiertas", "en_curso"];
 const SCHEDULED_STATUSES = ["programado", "confirmado"];
 
+function StatCard({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  return (
+    <PanelCard className="flex flex-col gap-3">
+      <p className="text-base font-semibold text-zinc-600">{label}</p>
+      <p className="font-mono text-4xl leading-none font-semibold tracking-[-0.03em] text-forest">
+        {value}
+      </p>
+      {children ? <div className="flex flex-col gap-1 text-zinc-700">{children}</div> : null}
+    </PanelCard>
+  );
+}
+
 export default async function DashboardPage() {
   const supabase = await createClient();
 
@@ -36,22 +58,20 @@ export default async function DashboardPage() {
 
   const { data: membership } = await supabase
     .from("organization_members")
-    .select("organization_id, role, organizations(name)")
+    .select("organization_id, role")
     .eq("user_id", user!.id)
     .limit(1)
     .maybeSingle();
 
-  const organization = membership?.organizations as unknown as {
-    name: string;
-  } | null;
+  const fullName = (user?.user_metadata?.full_name as string | undefined) ?? "de nuevo";
 
   if (!membership) {
     return (
-      <div className="flex flex-col gap-4">
-        <h1 className="font-display text-2xl text-[var(--color-forest)]">
-          Hola, {(user?.user_metadata?.full_name as string | undefined) ?? "de nuevo"}
+      <PanelCard dark>
+        <h1 className="font-display text-[clamp(26px,3.4vw,40px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
+          Hola, {fullName}
         </h1>
-      </div>
+      </PanelCard>
     );
   }
 
@@ -65,9 +85,9 @@ export default async function DashboardPage() {
   const tournamentList = (tournaments ?? []) as TournamentRow[];
   const tournamentIds = tournamentList.map((t) => t.id);
   const tournamentById = new Map(tournamentList.map((t) => [t.id, t]));
-  const activeTournaments = tournamentList.filter((t) =>
-    ACTIVE_STATUSES.includes(t.status),
-  );
+  const activeTournaments = tournamentList.filter((t) => ACTIVE_STATUSES.includes(t.status));
+  const featured =
+    activeTournaments.find((t) => t.status === "en_curso") ?? activeTournaments[0] ?? null;
 
   const [{ data: registrations }, { data: matches }] =
     tournamentIds.length > 0
@@ -92,9 +112,7 @@ export default async function DashboardPage() {
     registrationList.map((r) => [r.id, r.teams?.name ?? "Equipo sin nombre"]),
   );
 
-  const pendingRegistrations = registrationList.filter(
-    (r) => r.status === "pendiente",
-  );
+  const pendingRegistrations = registrationList.filter((r) => r.status === "pendiente");
 
   const registeredTeamsCount = new Set(
     registrationList
@@ -111,10 +129,7 @@ export default async function DashboardPage() {
         new Date(m.scheduled_at).getTime() > now &&
         SCHEDULED_STATUSES.includes(m.status),
     )
-    .sort(
-      (a, b) =>
-        new Date(a.scheduled_at!).getTime() - new Date(b.scheduled_at!).getTime(),
-    )
+    .sort((a, b) => new Date(a.scheduled_at!).getTime() - new Date(b.scheduled_at!).getTime())
     .slice(0, 5);
 
   const pendingResultMatches = matchList.filter(
@@ -144,6 +159,10 @@ export default async function DashboardPage() {
       (pendingFeesByTournament.get(tournamentId) ?? 0) + 1,
     );
   }
+  const totalPendingFees = Array.from(pendingFeesByTournament.values()).reduce(
+    (a, b) => a + b,
+    0,
+  );
 
   function matchLabel(match: MatchRow) {
     const home = teamNameByRegistrationId.get(match.home_registration_id);
@@ -153,17 +172,29 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4 rounded-2xl bg-forest px-6 py-7 text-white sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-[#9fd4b3] uppercase">
-            {organization?.name}
-          </p>
+    <div className="flex flex-col gap-6.5">
+      <PanelCard dark className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2.5">
+          {featured ? (
+            <StatusPill tone={statusTone(featured.status)}>{statusLabel(featured.status)}</StatusPill>
+          ) : null}
           <h1 className="font-display text-[clamp(26px,3.4vw,40px)] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
-            Hola, {(user?.user_metadata?.full_name as string | undefined) ?? "de nuevo"}
+            Hola, {fullName}
           </h1>
-          <p className="mt-1 text-sm text-[#d9eadf]">
-            Estás como {roleLabel(membership.role)}.
+          <p className="text-[#d9eadf]">
+            Estás como {roleLabel(membership.role)}
+            {featured ? (
+              <>
+                {" "}
+                —{" "}
+                <Link href={`/dashboard/torneos/${featured.slug}`} className="font-bold underline underline-offset-4">
+                  {featured.name}
+                </Link>{" "}
+                {statusLabel(featured.status).toLowerCase()}.
+              </>
+            ) : (
+              "."
+            )}
           </p>
         </div>
 
@@ -174,43 +205,41 @@ export default async function DashboardPage() {
             </Link>
             <Link
               href="/dashboard/miembros"
-              className="inline-flex items-center justify-center rounded-full border border-white/30 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              className="inline-flex items-center justify-center rounded-full border border-white/30 px-5 py-2 font-semibold text-white transition-colors hover:bg-white/10"
             >
               Invitar miembro
             </Link>
             <Link
               href="/dashboard/canchas"
-              className="inline-flex items-center justify-center rounded-full border border-white/30 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              className="inline-flex items-center justify-center rounded-full border border-white/30 px-5 py-2 font-semibold text-white transition-colors hover:bg-white/10"
             >
               Canchas
             </Link>
           </div>
         ) : null}
-      </div>
+      </PanelCard>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatTile label="Torneos activos" value={activeTournaments.length}>
+        <StatCard label="Torneos activos" value={activeTournaments.length}>
           {activeTournaments.length === 0 ? (
             <span className="text-zinc-500">Ninguno por ahora.</span>
           ) : (
             activeTournaments.map((t) => (
               <span key={t.id}>
-                <Link href={`/dashboard/torneos/${t.slug}`} className={LINK_SUBTLE}>
+                <Link href={`/dashboard/torneos/${t.slug}`} className="font-bold text-grass underline underline-offset-4">
                   {t.name}
                 </Link>{" "}
                 — {statusLabel(t.status)}
               </span>
             ))
           )}
-        </StatTile>
+        </StatCard>
 
-        <StatTile label="Equipos registrados" value={registeredTeamsCount}>
-          <span className="text-zinc-500">
-            Con inscripción activa en algún torneo de la organización.
-          </span>
-        </StatTile>
+        <StatCard label="Equipos registrados" value={registeredTeamsCount}>
+          <span className="text-zinc-500">Con inscripción activa en algún torneo de la organización.</span>
+        </StatCard>
 
-        <StatTile label="Inscripciones pendientes" value={pendingRegistrations.length}>
+        <StatCard label="Inscripciones pendientes" value={pendingRegistrations.length}>
           {pendingRegistrations.length === 0 ? (
             <span className="text-zinc-500">Ninguna pendiente.</span>
           ) : (
@@ -219,19 +248,16 @@ export default async function DashboardPage() {
                 {r.teams?.name ?? "Equipo sin nombre"} —{" "}
                 <Link
                   href={`/dashboard/torneos/${tournamentById.get(r.tournament_id)?.slug}/inscripciones`}
-                  className={LINK_SUBTLE}
+                  className="font-bold text-grass underline underline-offset-4"
                 >
                   {tournamentById.get(r.tournament_id)?.name}
                 </Link>
               </span>
             ))
           )}
-        </StatTile>
+        </StatCard>
 
-        <StatTile
-          label="Pagos de arbitraje pendientes"
-          value={Array.from(pendingFeesByTournament.values()).reduce((a, b) => a + b, 0)}
-        >
+        <StatCard label="Pagos de arbitraje pendientes" value={totalPendingFees}>
           {pendingFeesByTournament.size === 0 ? (
             <span className="text-zinc-500">Ninguno pendiente.</span>
           ) : (
@@ -239,7 +265,7 @@ export default async function DashboardPage() {
               <span key={tournamentId}>
                 <Link
                   href={`/dashboard/torneos/${tournamentById.get(tournamentId)?.slug}/arbitraje`}
-                  className={LINK_SUBTLE}
+                  className="font-bold text-grass underline underline-offset-4"
                 >
                   {tournamentById.get(tournamentId)?.name}
                 </Link>{" "}
@@ -247,9 +273,9 @@ export default async function DashboardPage() {
               </span>
             ))
           )}
-        </StatTile>
+        </StatCard>
 
-        <StatTile label="Próximos partidos" value={upcomingMatches.length}>
+        <StatCard label="Próximos partidos" value={upcomingMatches.length}>
           {upcomingMatches.length === 0 ? (
             <span className="text-zinc-500">Ninguno programado.</span>
           ) : (
@@ -259,12 +285,9 @@ export default async function DashboardPage() {
               </span>
             ))
           )}
-        </StatTile>
+        </StatCard>
 
-        <StatTile
-          label="Partidos pendientes de resultado"
-          value={pendingResultMatches.length}
-        >
+        <StatCard label="Partidos pendientes de resultado" value={pendingResultMatches.length}>
           {pendingResultMatches.length === 0 ? (
             <span className="text-zinc-500">Ninguno pendiente.</span>
           ) : (
@@ -272,14 +295,14 @@ export default async function DashboardPage() {
               <span key={m.id}>
                 <Link
                   href={`/dashboard/torneos/${tournamentById.get(m.tournament_id)?.slug}/partidos/${m.id}`}
-                  className={LINK_SUBTLE}
+                  className="font-bold text-grass underline underline-offset-4"
                 >
                   {matchLabel(m)}
                 </Link>
               </span>
             ))
           )}
-        </StatTile>
+        </StatCard>
       </section>
     </div>
   );

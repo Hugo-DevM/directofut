@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { EmptyState, Panel } from "@/components/dashboard/ui";
+import { TeamCrest } from "@/components/panel/crest";
+import { EmptyVoid, PanelCard, PanelPageHeading } from "@/components/panel/layout";
+import { teamColors, teamInitials } from "@/lib/panel/crest";
 import { createClient } from "@/lib/supabase/server";
 import { computeStandings, computeTopScorers } from "@/lib/standings";
 
@@ -83,25 +85,18 @@ export default async function StandingsPage({
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <p className="text-xs font-semibold tracking-wide text-grass uppercase">
-          {tournament.name}
-        </p>
-        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
-          Tabla de posiciones
-        </h1>
-      </div>
+      <PanelPageHeading eyebrow={tournament.name} title="Tabla de posiciones" />
 
       <TournamentTabs slug={slug} active="tabla" />
 
       {standings.length === 0 ? (
-        <EmptyState>Aún sin resultados.</EmptyState>
+        <EmptyVoid title="Aún sin resultados" description="La tabla se llena en cuanto se capture el primer marcador." />
       ) : (
-        <Panel className="overflow-x-auto p-0">
-          <table className="w-full min-w-[640px] text-left text-sm">
+        <PanelCard className="overflow-x-auto p-0">
+          <table className="w-full min-w-[640px] text-left">
             <thead>
-              <tr className="border-b border-zinc-200 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-                <th className="py-3 pr-3 pl-5">Equipo</th>
+              <tr className="border-b-2 border-zinc-300 text-base font-semibold text-zinc-600">
+                <th className="py-3 pr-3 pl-6">Equipo</th>
                 <th className="px-2">PJ</th>
                 <th className="px-2">PG</th>
                 <th className="px-2">PE</th>
@@ -109,14 +104,17 @@ export default async function StandingsPage({
                 <th className="px-2">GF</th>
                 <th className="px-2">GC</th>
                 <th className="px-2">DIF</th>
-                <th className="px-2 pr-5">PTS</th>
+                <th className="px-2 pr-6">PTS</th>
               </tr>
             </thead>
             <tbody className="font-mono">
               {standings.map((row, index) => (
-                <tr key={row.registrationId} className="border-b border-zinc-100 last:border-0">
-                  <td className="py-3 pr-3 pl-5 font-sans font-semibold text-forest">
-                    {index + 1}. {row.teamName}
+                <tr key={row.registrationId} className="border-t border-zinc-200">
+                  <td className="py-3 pr-3 pl-6 font-sans font-extrabold">
+                    <span className="flex items-center gap-3">
+                      <TeamCrest initials={teamInitials(row.teamName)} {...teamColors(row.teamName)} />
+                      {index + 1}. {row.teamName}
+                    </span>
                   </td>
                   <td className="px-2">{row.played}</td>
                   <td className="px-2">{row.won}</td>
@@ -125,29 +123,24 @@ export default async function StandingsPage({
                   <td className="px-2">{row.goalsFor}</td>
                   <td className="px-2">{row.goalsAgainst}</td>
                   <td className="px-2">{row.goalDifference}</td>
-                  <td className="px-2 pr-5 font-semibold text-forest">{row.points}</td>
+                  <td className="px-2 pr-6 font-extrabold">{row.points}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </Panel>
+        </PanelCard>
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
-          Goleadores
-        </h2>
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] uppercase">Goleadores</h2>
         {topScorers.length === 0 ? (
-          <EmptyState>Aún sin goles registrados.</EmptyState>
+          <EmptyVoid title="Aún sin goles registrados" />
         ) : (
-          <Panel className="p-0">
-            <ol className="divide-y divide-zinc-100 text-sm">
+          <PanelCard className="p-0">
+            <ol className="divide-y divide-zinc-200">
               {topScorers.map((row, index) => (
-                <li
-                  key={row.playerId}
-                  className="flex items-center justify-between px-5 py-2.5"
-                >
-                  <span className="font-semibold text-forest">
+                <li key={row.playerId} className="flex items-center justify-between px-6 py-3">
+                  <span className="font-extrabold">
                     {index + 1}. {row.playerName}
                   </span>
                   <span className="font-mono text-zinc-600">
@@ -156,7 +149,7 @@ export default async function StandingsPage({
                 </li>
               ))}
             </ol>
-          </Panel>
+          </PanelCard>
         )}
       </section>
     </div>

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 
-import { MiEquipoNav } from "./mi-equipo-nav";
+import { MiEquipoShell } from "./mi-equipo-shell";
 
 export const instant = false;
 
@@ -34,10 +34,7 @@ export default async function MiEquipoLayout({
 
   return (
     <div className="min-h-screen bg-surface">
-      <MiEquipoNav teamName={team.name} />
-      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
-        {children}
-      </main>
+      <MiEquipoShell teamName={team.name}>{children}</MiEquipoShell>
     </div>
   );
 }

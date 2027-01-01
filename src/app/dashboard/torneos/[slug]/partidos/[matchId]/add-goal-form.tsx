@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 
+import { TextField } from "@/components/panel/fields";
+import { SearchableSelect } from "@/components/panel/searchable-select";
 import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
 
 import { addMatchGoal } from "./actions";
@@ -21,69 +23,47 @@ export function AddGoalForm({
 }) {
   const boundAction = addMatchGoal.bind(null, matchId, slug);
   const [state, formAction, isPending] = useActionState(boundAction, null);
-  const [teamRegistrationId, setTeamRegistrationId] = useState(
-    teamOptions[0]?.id ?? "",
-  );
+  const [teamRegistrationId, setTeamRegistrationId] = useState(teamOptions[0]?.id ?? "");
+  const [playerId, setPlayerId] = useState("");
 
   const playerOptions = playersByRegistration[teamRegistrationId] ?? [];
 
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-2xl border border-dashed border-zinc-300 p-4 sm:flex-row sm:flex-wrap sm:items-end"
+      className="grid gap-3 rounded-2xl border-2 border-dashed border-zinc-300 p-4 sm:grid-cols-2 lg:grid-cols-4"
     >
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Equipo</span>
-        <select
-          name="teamRegistrationId"
-          value={teamRegistrationId}
-          onChange={(e) => setTeamRegistrationId(e.target.value)}
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        >
-          {teamOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <input type="hidden" name="teamRegistrationId" value={teamRegistrationId} />
+      <input type="hidden" name="playerId" value={playerId} />
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Jugador</span>
-        <select
-          name="playerId"
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        >
-          <option value="">Autogol / sin identificar</option>
-          {playerOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SearchableSelect
+        label="Equipo"
+        value={teamRegistrationId}
+        onChange={(v) => {
+          setTeamRegistrationId(v);
+          setPlayerId("");
+        }}
+        options={teamOptions.map((o) => ({ value: o.id, label: o.label }))}
+      />
+      <SearchableSelect
+        label="Jugador"
+        value={playerId}
+        onChange={setPlayerId}
+        placeholder="Autogol / sin identificar"
+        options={playerOptions.map((o) => ({ value: o.id, label: o.label }))}
+      />
+      <TextField name="minute" label="Minuto" type="number" min={0} max={130} />
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Minuto</span>
-        <input
-          name="minute"
-          type="number"
-          min={0}
-          max={130}
-          className="w-20 rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        />
-      </label>
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className={BUTTON_GHOST_SM}
-      >
-        {isPending ? "Agregando..." : "Agregar gol"}
-      </button>
+      <div className="flex items-end">
+        <button type="submit" disabled={isPending} className={BUTTON_GHOST_SM}>
+          {isPending ? "Agregando..." : "Agregar gol"}
+        </button>
+      </div>
 
       {state?.error ? (
-        <p className="w-full text-sm text-red-600">{state.error}</p>
+        <p role="alert" className="font-bold text-[#b42318] sm:col-span-2 lg:col-span-4">
+          {state.error}
+        </p>
       ) : null}
     </form>
   );

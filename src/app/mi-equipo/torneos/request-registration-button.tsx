@@ -2,16 +2,18 @@
 
 import { useActionState } from "react";
 
-import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
-
 import { requestRegistration } from "./actions";
 
 export function RequestRegistrationButton({
   teamId,
   tournamentId,
+  label = "Solicitar inscripción",
+  className,
 }: {
   teamId: string;
   tournamentId: string;
+  label?: string;
+  className?: string;
 }) {
   const boundAction = requestRegistration.bind(null, teamId);
   const [state, formAction, isPending] = useActionState(boundAction, null);
@@ -22,13 +24,14 @@ export function RequestRegistrationButton({
       <button
         type="submit"
         disabled={isPending}
-        className={BUTTON_PRIMARY}
+        className={
+          className ??
+          "inline-flex min-h-[50px] items-center justify-center rounded-full bg-amber px-6 font-extrabold whitespace-nowrap text-amber-ink hover:bg-[#ffc04a] disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500"
+        }
       >
-        {isPending ? "Enviando..." : "Solicitar inscripción"}
+        {isPending ? "Enviando..." : label}
       </button>
-      {state?.error ? (
-        <p className="text-xs text-red-600">{state.error}</p>
-      ) : null}
+      {state?.error ? <p className="text-base font-bold text-[#b42318]">{state.error}</p> : null}
     </form>
   );
 }

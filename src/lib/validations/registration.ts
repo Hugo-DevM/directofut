@@ -21,6 +21,10 @@ export function canRequestRegistration(tournamentStatus: string): boolean {
   );
 }
 
+export const rejectRegistrationSchema = z.object({
+  reason: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
+});
+
 export const confirmPaymentSchema = z.object({
   amount: z.coerce.number().positive("Ingresa un monto válido."),
   method: z.preprocess(
@@ -37,4 +41,5 @@ export const confirmPaymentSchema = z.object({
 export type RequestRegistrationInput = z.infer<
   typeof requestRegistrationSchema
 >;
+export type RejectRegistrationInput = z.infer<typeof rejectRegistrationSchema>;
 export type ConfirmPaymentInput = z.infer<typeof confirmPaymentSchema>;

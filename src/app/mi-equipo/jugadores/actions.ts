@@ -7,8 +7,9 @@ import { playerSchema } from "@/lib/validations/player";
 
 export type PlayerFormState = { error: string } | null;
 
-export async function addPlayer(
+export async function savePlayer(
   teamId: string,
+  memberId: string | null,
   _prevState: PlayerFormState,
   formData: FormData,
 ): Promise<PlayerFormState> {
@@ -17,12 +18,16 @@ export async function addPlayer(
     lastName: formData.get("lastName"),
     jerseyNumber: formData.get("jerseyNumber"),
     position: formData.get("position"),
-    photoUrl: formData.get("photoUrl"),
   });
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
+
+  if (parsed.data.jerseyNumber === undefined) {
+    return { error: "Elige un número." };
+  }
+  const jerseyNumber = parsed.data.jerseyNumber;
 
   const supabase = await createClient();
   const {
@@ -33,35 +38,81 @@ export async function addPlayer(
     return { error: "Debes iniciar sesión." };
   }
 
-  const { data: player, error: playerError } = await supabase
-    .from("players")
-    .insert({
-      captain_id: user.id,
-      first_name: parsed.data.firstName,
-      last_name: parsed.data.lastName,
-      jersey_number: parsed.data.jerseyNumber ?? null,
-      position: parsed.data.position ?? null,
-      photo_url: parsed.data.photoUrl ?? null,
-    })
+  // Único entre activos del equipo — cinturón y tirantes: esta misma regla
+  // se revisa también en el cliente para feedback inmediato, pero el
+  // servidor manda.
+  let clashQuery = supabase
+    .from("team_members")
     .select("id")
-    .single();
+    .eq("team_id", teamId)
+    .eq("status", "activo")
+    .eq("jersey_number", jerseyNumber);
+  if (memberId) {
+    clashQuery = clashQuery.neq("id", memberId);
+  }
+  const { data: clashing } = await clashQuery.maybeSingle();
 
-  if (playerError || !player) {
-    return { error: "No se pudo registrar al jugador." };
+  if (clashing) {
+    return { error: `El número ${jerseyNumber} ya lo trae otro jugador activo.` };
   }
 
-  // La RLS de team_members exige que tanto el equipo como el jugador sean
-  // del capitán que llama; si no, este insert falla.
-  const { error: memberError } = await supabase.from("team_members").insert({
-    team_id: teamId,
-    player_id: player.id,
-  });
+  if (memberId) {
+    const { data: member } = await supabase
+      .from("team_members")
+      .select("player_id")
+      .eq("id", memberId)
+      .maybeSingle();
 
-  if (memberError) {
-    return { error: "No se pudo agregar al jugador al equipo." };
+    if (!member) {
+      return { error: "No se encontró al jugador." };
+    }
+
+    const { error: playerError } = await supabase
+      .from("players")
+      .update({ first_name: parsed.data.firstName, last_name: parsed.data.lastName })
+      .eq("id", member.player_id);
+
+    if (playerError) {
+      return { error: "No se pudo guardar al jugador." };
+    }
+
+    const { error: memberError } = await supabase
+      .from("team_members")
+      .update({ jersey_number: jerseyNumber, position: parsed.data.position ?? null })
+      .eq("id", memberId);
+
+    if (memberError) {
+      return { error: "No se pudo guardar al jugador." };
+    }
+  } else {
+    const { data: player, error: playerError } = await supabase
+      .from("players")
+      .insert({
+        captain_id: user.id,
+        first_name: parsed.data.firstName,
+        last_name: parsed.data.lastName,
+      })
+      .select("id")
+      .single();
+
+    if (playerError || !player) {
+      return { error: "No se pudo registrar al jugador." };
+    }
+
+    const { error: memberError } = await supabase.from("team_members").insert({
+      team_id: teamId,
+      player_id: player.id,
+      jersey_number: jerseyNumber,
+      position: parsed.data.position ?? null,
+    });
+
+    if (memberError) {
+      return { error: "No se pudo agregar al jugador al equipo." };
+    }
   }
 
   revalidatePath("/mi-equipo/jugadores");
+  revalidatePath("/mi-equipo");
   return null;
 }
 
@@ -77,4 +128,5 @@ export async function setPlayerStatus(
     .eq("id", teamMemberId);
 
   revalidatePath("/mi-equipo/jugadores");
+  revalidatePath("/mi-equipo");
 }

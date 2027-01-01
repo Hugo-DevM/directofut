@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { PageHeading, Panel } from "@/components/dashboard/ui";
+import { PanelCard, PanelPageHeading } from "@/components/panel/layout";
 import { createClient } from "@/lib/supabase/server";
 
 import { createTournament } from "../actions";
@@ -46,14 +46,14 @@ export default async function NuevoTorneoPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeading title="Crear torneo" />
-      <Panel>
+      <PanelPageHeading title="Crear torneo" />
+      <PanelCard>
         <TournamentForm
           action={boundAction}
           seasons={seasons ?? []}
           submitLabel="Crear torneo"
         />
-      </Panel>
+      </PanelCard>
     </div>
   );
 }

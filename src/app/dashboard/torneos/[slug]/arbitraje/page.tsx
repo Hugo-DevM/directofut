@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
-import { EmptyState, Panel, Pill } from "@/components/dashboard/ui";
+import { EmptyVoid, PanelCard, PanelPageHeading } from "@/components/panel/layout";
+import { StatusPill } from "@/components/panel/status-pill";
 import { createClient } from "@/lib/supabase/server";
 
 import { TournamentTabs } from "../tournament-tabs";
@@ -12,6 +13,13 @@ const STATUS_LABELS: Record<string, string> = {
   parcial: "Parcial",
   pagado: "Pagado",
   exento: "Exento",
+};
+
+const STATUS_TONES: Record<string, "amber" | "forest" | "neutral" | "red"> = {
+  pendiente: "amber",
+  parcial: "amber",
+  pagado: "forest",
+  exento: "neutral",
 };
 
 type MatchRef = {
@@ -158,83 +166,65 @@ export default async function RefereeFeesPage({
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
-        <p className="text-xs font-semibold tracking-wide text-grass uppercase">
-          {tournament.name}
-        </p>
-        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
-          Arbitraje
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600">
-          Adeudos de arbitraje por equipo. La plataforma solo registra el
-          estado del pago — no procesa ni transfiere dinero.
-        </p>
-      </div>
+      <PanelPageHeading
+        eyebrow={tournament.name}
+        title="Arbitraje"
+        description="Adeudos de arbitraje por equipo. La plataforma solo registra el estado del pago — no procesa ni transfiere dinero."
+      />
 
       <TournamentTabs slug={slug} active="arbitraje" />
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
-          Adeudos por equipo
-        </h2>
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] uppercase">Adeudos por equipo</h2>
         {totalsByTeam.size === 0 ? (
-          <EmptyState>Ningún equipo tiene adeudo pendiente de arbitraje.</EmptyState>
+          <EmptyVoid title="Ningún equipo tiene adeudo pendiente de arbitraje" />
         ) : (
-          <Panel className="p-0">
-            <ul className="divide-y divide-zinc-100 text-sm">
+          <PanelCard className="p-0">
+            <ul className="divide-y divide-zinc-200">
               {Array.from(totalsByTeam.values()).map((team) => (
-                <li
-                  key={team.name}
-                  className="flex items-center justify-between px-5 py-2.5"
-                >
-                  <span className="font-semibold text-forest">{team.name}</span>
-                  <span className="font-mono text-zinc-700">
-                    ${team.pending.toFixed(2)}
-                  </span>
+                <li key={team.name} className="flex items-center justify-between px-6 py-3">
+                  <span className="font-extrabold">{team.name}</span>
+                  <span className="font-mono text-zinc-700">${team.pending.toFixed(2)}</span>
                 </li>
               ))}
             </ul>
-          </Panel>
+          </PanelCard>
         )}
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
-          Detalle por partido
-        </h2>
+        <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] uppercase">Detalle por partido</h2>
         {rows.length === 0 ? (
-          <EmptyState>Sin arbitraje configurado todavía en ningún partido.</EmptyState>
+          <EmptyVoid title="Sin arbitraje configurado todavía en ningún partido" />
         ) : (
-          <Panel className="overflow-x-auto p-0">
-            <table className="w-full min-w-[560px] text-left text-sm">
+          <PanelCard className="overflow-x-auto p-0">
+            <table className="w-full min-w-[560px] text-left">
               <thead>
-                <tr className="border-b border-zinc-200 text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-                  <th className="py-3 pr-3 pl-5">Equipo</th>
+                <tr className="border-b-2 border-zinc-300 text-base font-semibold text-zinc-600">
+                  <th className="py-3 pr-3 pl-6">Equipo</th>
                   <th className="py-3 pr-3">Partido</th>
                   <th className="py-3 pr-3">Importe</th>
                   <th className="py-3 pr-3">Pagado</th>
-                  <th className="py-3 pr-5">Estado</th>
+                  <th className="py-3 pr-6">Estado</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id} className="border-b border-zinc-100 last:border-0">
-                    <td className="py-2.5 pr-3 pl-5 font-semibold text-forest">
-                      {row.teamName}
-                    </td>
-                    <td className="py-2.5 pr-3 text-zinc-600">vs {row.opponentName}</td>
-                    <td className="py-2.5 pr-3 font-mono">
-                      ${Number(row.amount).toFixed(2)}
-                    </td>
-                    <td className="py-2.5 pr-3 font-mono">${row.paid.toFixed(2)}</td>
-                    <td className="py-2.5 pr-5">
-                      <Pill>{STATUS_LABELS[row.status] ?? row.status}</Pill>
+                  <tr key={row.id} className="border-t border-zinc-200">
+                    <td className="py-3 pr-3 pl-6 font-extrabold">{row.teamName}</td>
+                    <td className="py-3 pr-3 text-zinc-600">vs {row.opponentName}</td>
+                    <td className="py-3 pr-3 font-mono">${Number(row.amount).toFixed(2)}</td>
+                    <td className="py-3 pr-3 font-mono">${row.paid.toFixed(2)}</td>
+                    <td className="py-3 pr-6">
+                      <StatusPill tone={STATUS_TONES[row.status] ?? "neutral"}>
+                        {STATUS_LABELS[row.status] ?? row.status}
+                      </StatusPill>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </Panel>
+          </PanelCard>
         )}
       </section>
     </div>

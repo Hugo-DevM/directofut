@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
-import { FormField } from "@/components/auth/form-field";
+import { MoneyField, TextField } from "@/components/panel/fields";
 import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { confirmRegistrationPayment } from "./actions";
@@ -16,37 +16,34 @@ export function ConfirmPaymentForm({
   slug: string;
   defaultAmount?: number;
 }) {
-  const boundAction = confirmRegistrationPayment.bind(
-    null,
-    registrationId,
-    slug,
-  );
+  const boundAction = confirmRegistrationPayment.bind(null, registrationId, slug);
   const [state, formAction, isPending] = useActionState(boundAction, null);
+  const [amount, setAmount] = useState(defaultAmount?.toString() ?? "");
 
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 border-t border-zinc-200 pt-3 sm:flex-row sm:items-end sm:flex-wrap"
+      className="flex flex-col gap-3 border-t border-zinc-200 pt-3 sm:flex-row sm:flex-wrap sm:items-end"
     >
-      <FormField
-        name="amount"
-        label="Monto pagado"
-        type="number"
-        defaultValue={defaultAmount?.toString()}
-      />
-      <FormField name="method" label="Método" required={false} />
-      <FormField name="reference" label="Referencia" required={false} />
+      <input type="hidden" name="amount" value={amount} />
+      <div className="w-full sm:w-40">
+        <MoneyField label="Monto pagado" value={amount} onChange={setAmount} />
+      </div>
+      <div className="w-full sm:w-48">
+        <TextField name="method" label="Método" />
+      </div>
+      <div className="w-full sm:w-48">
+        <TextField name="reference" label="Referencia" />
+      </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className={BUTTON_PRIMARY}
-      >
+      <button type="submit" disabled={isPending} className={BUTTON_PRIMARY}>
         {isPending ? "Confirmando..." : "Confirmar pago"}
       </button>
 
       {state?.error ? (
-        <p className="text-xs text-red-600">{state.error}</p>
+        <p role="alert" className="w-full font-bold text-[#b42318]">
+          {state.error}
+        </p>
       ) : null}
     </form>
   );

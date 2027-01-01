@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Panel } from "@/components/dashboard/ui";
+import { PanelCard, PanelPageHeading } from "@/components/panel/layout";
 import { createClient } from "@/lib/supabase/server";
 
 import { OrganizationProfileForm } from "./organization-profile-form";
@@ -38,23 +38,23 @@ export default async function OrganizacionPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-[-0.02em] text-forest uppercase">
-          Perfil público de la organización
-        </h1>
-        <p className="text-sm text-zinc-600">
-          Esto es lo que ve cualquier visitante en{" "}
-          <Link
-            href={`/organizaciones/${organization?.slug}`}
-            className="font-semibold text-grass underline underline-offset-4"
-          >
-            /organizaciones/{organization?.slug}
-          </Link>
-          .
-        </p>
-      </div>
+      <PanelPageHeading
+        title="Perfil público de la organización"
+        description={
+          <>
+            Esto es lo que ve cualquier visitante en{" "}
+            <Link
+              href={`/organizaciones/${organization?.slug}`}
+              className="font-bold text-grass underline underline-offset-4"
+            >
+              /organizaciones/{organization?.slug}
+            </Link>
+            .
+          </>
+        }
+      />
 
-      <Panel>
+      <PanelCard>
         {canManage ? (
           <OrganizationProfileForm
             organizationId={ownMembership.organization_id}
@@ -66,11 +66,9 @@ export default async function OrganizacionPage() {
             logoUrl={organization?.logo_url ?? null}
           />
         ) : (
-          <p className="text-sm text-zinc-600">
-            Solo el dueño o un gestor puede editar el perfil público.
-          </p>
+          <p className="text-zinc-600">Solo el dueño o un gestor puede editar el perfil público.</p>
         )}
-      </Panel>
+      </PanelCard>
     </div>
   );
 }

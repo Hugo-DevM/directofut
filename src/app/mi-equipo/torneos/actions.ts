@@ -42,16 +42,47 @@ export async function requestRegistration(
     return { error: "Este torneo no acepta inscripciones en este momento." };
   }
 
-  const { error } = await supabase
+  // Si ya existe una fila (por ejemplo rechazada o cancelada antes), se
+  // reutiliza con un update en vez de insertar — unique(team_id,
+  // tournament_id) impediría una segunda fila, y el diseño asume que se
+  // puede volver a solicitar sobre la misma solicitud.
+  const { data: existing } = await supabase
     .from("team_tournament_registrations")
-    .insert({
+    .select("id, status")
+    .eq("team_id", teamId)
+    .eq("tournament_id", parsed.data.tournamentId)
+    .maybeSingle();
+
+  if (existing) {
+    if (existing.status !== "rechazada" && existing.status !== "cancelada") {
+      return { error: "Ya tienes una solicitud activa para este torneo." };
+    }
+
+    const { error } = await supabase
+      .from("team_tournament_registrations")
+      .update({
+        status: "pendiente",
+        requested_by: user.id,
+        requested_at: new Date().toISOString(),
+        reviewed_by: null,
+        reviewed_at: null,
+        notes: null,
+      })
+      .eq("id", existing.id);
+
+    if (error) {
+      return { error: "No se pudo enviar la solicitud." };
+    }
+  } else {
+    const { error } = await supabase.from("team_tournament_registrations").insert({
       team_id: teamId,
       tournament_id: parsed.data.tournamentId,
       requested_by: user.id,
     });
 
-  if (error) {
-    return { error: "No se pudo solicitar la inscripción." };
+    if (error) {
+      return { error: "No se pudo solicitar la inscripción." };
+    }
   }
 
   revalidatePath("/mi-equipo/torneos");

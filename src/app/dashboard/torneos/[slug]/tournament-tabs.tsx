@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PanelTabs } from "@/components/panel/layout";
 
 const TABS = [
   { key: "detalle", label: "Detalle", path: "" },
@@ -16,23 +16,12 @@ export function TournamentTabs({
   active: (typeof TABS)[number]["key"];
 }) {
   return (
-    <div className="-mx-1 flex gap-1 overflow-x-auto border-b border-zinc-200 px-1">
-      {TABS.map((tab) => {
-        const isActive = tab.key === active;
-        return (
-          <Link
-            key={tab.key}
-            href={`/dashboard/torneos/${slug}${tab.path}`}
-            className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors ${
-              isActive
-                ? "border-amber text-forest"
-                : "border-transparent text-zinc-500 hover:text-forest"
-            }`}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
-    </div>
+    <PanelTabs
+      items={TABS.map((tab) => ({
+        href: `/dashboard/torneos/${slug}${tab.path}`,
+        label: tab.label,
+        active: tab.key === active,
+      }))}
+    />
   );
 }

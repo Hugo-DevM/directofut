@@ -1,19 +1,24 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
-import { FormField } from "@/components/auth/form-field";
+import { DateField } from "@/components/panel/date-field";
+import { SearchableSelect } from "@/components/panel/searchable-select";
+import { TimeField } from "@/components/panel/time-field";
 import { BUTTON_GHOST_SM } from "@/components/dashboard/ui";
 
 import { updateMatch } from "./actions";
 
 type Option = { id: string; label: string };
 
-function toDatetimeLocal(iso: string | null) {
-  if (!iso) return "";
-  const date = new Date(iso);
+function splitIso(iso: string | null) {
+  if (!iso) return { date: "", time: "" };
+  const d = new Date(iso);
   const pad = (n: number) => n.toString().padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return {
+    date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  };
 }
 
 export function EditMatchForm({
@@ -35,67 +40,50 @@ export function EditMatchForm({
 }) {
   const boundAction = updateMatch.bind(null, matchId, slug);
   const [state, formAction, isPending] = useActionState(boundAction, null);
+  const initial = splitIso(scheduledAt);
+
+  const [field, setField] = useState(fieldId ?? "");
+  const [referee, setReferee] = useState(refereeId ?? "");
+  const [date, setDate] = useState(initial.date);
+  const [time, setTime] = useState(initial.time);
 
   return (
     <details className="mt-1">
-      <summary className="cursor-pointer text-xs font-semibold text-grass underline underline-offset-4">
+      <summary className="cursor-pointer font-bold text-grass underline underline-offset-4">
         Editar fecha/cancha/árbitro
       </summary>
-      <form
-        action={formAction}
-        className="mt-2 flex flex-wrap items-end gap-3"
-      >
-        <FormField
-          name="scheduledAt"
-          label="Fecha y hora"
-          type="datetime-local"
-          required={false}
-          defaultValue={toDatetimeLocal(scheduledAt)}
+      <form action={formAction} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <input type="hidden" name="fieldId" value={field} />
+        <input type="hidden" name="refereeId" value={referee} />
+        <input type="hidden" name="scheduledAt" value={date && time ? `${date}T${time}` : ""} />
+
+        <DateField label="Fecha" value={date} onChange={setDate} />
+        <TimeField label="Hora" value={time} onChange={setTime} />
+        <SearchableSelect
+          label="Cancha"
+          value={field}
+          onChange={setField}
+          placeholder="Sin asignar"
+          options={fieldOptions.map((o) => ({ value: o.id, label: o.label }))}
+        />
+        <SearchableSelect
+          label="Árbitro"
+          value={referee}
+          onChange={setReferee}
+          placeholder="Sin asignar"
+          options={refereeOptions.map((o) => ({ value: o.id, label: o.label }))}
         />
 
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Cancha</span>
-          <select
-            name="fieldId"
-            defaultValue={fieldId ?? ""}
-            className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-          >
-            <option value="">Sin asignar</option>
-            {fieldOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Árbitro</span>
-          <select
-            name="refereeId"
-            defaultValue={refereeId ?? ""}
-            className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-          >
-            <option value="">Sin asignar</option>
-            {refereeOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <button
-          type="submit"
-          disabled={isPending}
-          className={BUTTON_GHOST_SM}
-        >
-          {isPending ? "Guardando..." : "Guardar"}
-        </button>
-
-        {state?.error ? (
-          <p className="w-full text-xs text-red-600">{state.error}</p>
-        ) : null}
+        <div className="flex flex-col gap-[7px] sm:col-span-2 lg:col-span-4">
+          <button type="submit" disabled={isPending} className={`self-start ${BUTTON_GHOST_SM}`}>
+            {isPending ? "Guardando..." : "Guardar"}
+          </button>
+          {state?.error ? (
+            <p role="alert" className="font-bold text-[#b42318]">
+              {state.error}
+            </p>
+          ) : null}
+        </div>
       </form>
     </details>
   );

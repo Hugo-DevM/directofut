@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { FormField } from "@/components/auth/form-field";
+import { TextareaField, TextField } from "@/components/panel/fields";
 import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { updateOrganizationProfile } from "./actions";
@@ -29,62 +29,33 @@ export function OrganizationProfileForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
-          Descripción
-        </span>
-        <textarea
-          name="description"
-          rows={3}
-          defaultValue={description ?? ""}
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus-visible:border-grass"
-        />
-      </label>
+      <TextareaField name="description" label="Descripción" defaultValue={description ?? ""} />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          name="location"
-          label="Ubicación"
-          required={false}
-          defaultValue={location ?? undefined}
-        />
-        <FormField
+        <TextField name="location" label="Ubicación" defaultValue={location ?? undefined} />
+        <TextField
           name="contactPhone"
           label="Teléfono / WhatsApp de contacto"
-          required={false}
           defaultValue={contactPhone ?? undefined}
         />
-        <FormField
+        <TextField
           name="contactEmail"
           label="Correo de contacto"
           type="email"
-          required={false}
           defaultValue={contactEmail ?? undefined}
         />
-        <FormField
-          name="websiteUrl"
-          label="Sitio web"
-          required={false}
-          defaultValue={websiteUrl ?? undefined}
-        />
-        <FormField
-          name="logoUrl"
-          label="URL del logo"
-          required={false}
-          defaultValue={logoUrl ?? undefined}
-        />
+        <TextField name="websiteUrl" label="Sitio web" defaultValue={websiteUrl ?? undefined} />
+        <TextField name="logoUrl" label="URL del logo" defaultValue={logoUrl ?? undefined} />
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className={`self-start ${BUTTON_PRIMARY}`}
-      >
+      <button type="submit" disabled={isPending} className={`self-start ${BUTTON_PRIMARY}`}>
         {isPending ? "Guardando..." : "Guardar cambios"}
       </button>
 
       {state?.error ? (
-        <p className="text-sm text-red-600">{state.error}</p>
+        <p role="alert" className="font-bold text-[#b42318]">
+          {state.error}
+        </p>
       ) : null}
     </form>
   );

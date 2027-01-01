@@ -1,4 +1,4 @@
-import { EmptyState, PageHeading, Panel } from "@/components/dashboard/ui";
+import { EmptyVoid, PanelCard, PanelPageHeading } from "@/components/panel/layout";
 import { createClient } from "@/lib/supabase/server";
 
 import { CreateSeasonForm } from "./create-season-form";
@@ -34,34 +34,32 @@ export default async function TemporadasPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeading title="Temporadas" />
+      <PanelPageHeading title="Temporadas" />
 
-      {seasons?.length === 0 ? (
-        <EmptyState>Todavía no hay temporadas.</EmptyState>
+      {!seasons || seasons.length === 0 ? (
+        <EmptyVoid title="Todavía no hay temporadas" />
       ) : (
-        <Panel className="p-0">
-          <ul className="divide-y divide-zinc-100">
-            {seasons?.map((season) => (
-              <li key={season.id} className="px-5 py-3">
-                <span className="font-semibold text-forest">{season.name}</span>
+        <PanelCard className="p-0">
+          <ul className="divide-y divide-zinc-200">
+            {seasons.map((season) => (
+              <li key={season.id} className="px-6 py-3">
+                <span className="font-extrabold">{season.name}</span>
                 {season.starts_on || season.ends_on ? (
-                  <span className="ml-2 font-mono text-sm text-zinc-500">
+                  <span className="ml-2 font-mono text-zinc-600">
                     {season.starts_on ?? "?"} – {season.ends_on ?? "?"}
                   </span>
                 ) : null}
               </li>
             ))}
           </ul>
-        </Panel>
+        </PanelCard>
       )}
 
       {canManage ? (
-        <Panel className="flex flex-col gap-4">
-          <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
-            Crear temporada
-          </h2>
+        <PanelCard className="flex flex-col gap-4">
+          <h2 className="font-display text-xl font-extrabold tracking-[-0.01em] uppercase">Crear temporada</h2>
           <CreateSeasonForm organizationId={ownMembership.organization_id} />
-        </Panel>
+        </PanelCard>
       ) : null}
     </div>
   );

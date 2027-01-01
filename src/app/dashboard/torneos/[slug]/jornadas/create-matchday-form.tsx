@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
-import { FormField } from "@/components/auth/form-field";
+import { NumberStepper, TextField } from "@/components/panel/fields";
 import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { createMatchday } from "./actions";
@@ -16,25 +16,22 @@ export function CreateMatchdayForm({
 }) {
   const boundAction = createMatchday.bind(null, tournamentId, slug);
   const [state, formAction, isPending] = useActionState(boundAction, null);
+  const [number, setNumber] = useState(1);
 
   return (
-    <form
-      action={formAction}
-      className="flex flex-col gap-4 sm:flex-row sm:items-end"
-    >
-      <FormField name="number" label="Número de jornada" type="number" />
-      <FormField name="name" label="Nombre" required={false} />
+    <form action={formAction} className="flex flex-col gap-4 sm:flex-row sm:items-end">
+      <input type="hidden" name="number" value={number} />
+      <NumberStepper label="Número de jornada" value={number} onChange={setNumber} min={1} max={200} />
+      <TextField name="name" label="Nombre" />
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className={BUTTON_PRIMARY}
-      >
+      <button type="submit" disabled={isPending} className={BUTTON_PRIMARY}>
         {isPending ? "Creando..." : "Crear jornada"}
       </button>
 
       {state?.error ? (
-        <p className="text-sm text-red-600">{state.error}</p>
+        <p role="alert" className="font-bold text-[#b42318]">
+          {state.error}
+        </p>
       ) : null}
     </form>
   );

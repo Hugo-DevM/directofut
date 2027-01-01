@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
-import { FormField } from "@/components/auth/form-field";
+import { DateField } from "@/components/panel/date-field";
+import { SearchableSelect } from "@/components/panel/searchable-select";
+import { TimeField } from "@/components/panel/time-field";
 import { BUTTON_PRIMARY } from "@/components/dashboard/ui";
 
 import { createMatch } from "./actions";
@@ -27,95 +29,53 @@ export function CreateMatchForm({
   const boundAction = createMatch.bind(null, tournamentId, slug, matchdayId);
   const [state, formAction, isPending] = useActionState(boundAction, null);
 
+  const [home, setHome] = useState("");
+  const [away, setAway] = useState("");
+  const [field, setField] = useState("");
+  const [referee, setReferee] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-2xl border border-dashed border-zinc-300 p-4 sm:flex-row sm:flex-wrap sm:items-end"
+      className="grid gap-3 rounded-2xl border-2 border-dashed border-zinc-300 p-4 sm:grid-cols-2 lg:grid-cols-3"
     >
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Local</span>
-        <select
-          name="homeRegistrationId"
-          required
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        >
-          <option value="" disabled>
-            Selecciona un equipo
-          </option>
-          {teamOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <input type="hidden" name="homeRegistrationId" value={home} />
+      <input type="hidden" name="awayRegistrationId" value={away} />
+      <input type="hidden" name="fieldId" value={field} />
+      <input type="hidden" name="refereeId" value={referee} />
+      <input type="hidden" name="scheduledAt" value={date && time ? `${date}T${time}` : ""} />
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Visitante</span>
-        <select
-          name="awayRegistrationId"
-          required
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        >
-          <option value="" disabled>
-            Selecciona un equipo
-          </option>
-          {teamOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <FormField
-        name="scheduledAt"
-        label="Fecha y hora"
-        type="datetime-local"
-        required={false}
+      <SearchableSelect label="Local" value={home} onChange={setHome} options={teamOptions.map((o) => ({ value: o.id, label: o.label }))} />
+      <SearchableSelect label="Visitante" value={away} onChange={setAway} options={teamOptions.map((o) => ({ value: o.id, label: o.label }))} />
+      <DateField label="Fecha" value={date} onChange={setDate} />
+      <TimeField label="Hora" value={time} onChange={setTime} />
+      <SearchableSelect
+        label="Cancha"
+        value={field}
+        onChange={setField}
+        placeholder="Sin asignar"
+        options={fieldOptions.map((o) => ({ value: o.id, label: o.label }))}
+      />
+      <SearchableSelect
+        label="Árbitro"
+        value={referee}
+        onChange={setReferee}
+        placeholder="Sin asignar"
+        options={refereeOptions.map((o) => ({ value: o.id, label: o.label }))}
       />
 
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Cancha</span>
-        <select
-          name="fieldId"
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        >
-          <option value="">Sin asignar</option>
-          {fieldOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-xs font-semibold tracking-wide text-zinc-500 uppercase">Árbitro</span>
-        <select
-          name="refereeId"
-          className="rounded-lg border border-zinc-300 px-3 py-2 text-zinc-900 outline-none focus:border-grass"
-        >
-          <option value="">Sin asignar</option>
-          {refereeOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className={BUTTON_PRIMARY}
-      >
-        {isPending ? "Creando..." : "Agregar partido"}
-      </button>
-
-      {state?.error ? (
-        <p className="w-full text-sm text-red-600">{state.error}</p>
-      ) : null}
+      <div className="flex flex-col justify-end gap-[7px] sm:col-span-2 lg:col-span-3">
+        <button type="submit" disabled={isPending} className={`self-start ${BUTTON_PRIMARY}`}>
+          {isPending ? "Creando..." : "Agregar partido"}
+        </button>
+        {state?.error ? (
+          <p role="alert" className="font-bold text-[#b42318]">
+            {state.error}
+          </p>
+        ) : null}
+      </div>
     </form>
   );
 }

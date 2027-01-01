@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { EmptyState, PageHeading, Panel } from "@/components/dashboard/ui";
+import { EmptyVoid, PanelCard, PanelPageHeading } from "@/components/panel/layout";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -36,32 +36,51 @@ export default async function AuditoriaPage() {
     .order("created_at", { ascending: false })
     .limit(100);
 
+  const groups = new Map<string, { summary: string; created_at: string; author: string }[]>();
+  for (const log of logs ?? []) {
+    const day = new Date(log.created_at).toLocaleDateString("es-MX", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+    if (!groups.has(day)) groups.set(day, []);
+    groups.get(day)!.push({
+      summary: log.summary,
+      created_at: log.created_at,
+      author: (log.profiles as unknown as AuthorRef)?.full_name ?? "Sistema",
+    });
+  }
+
   return (
     <div className="flex flex-col gap-6">
-      <PageHeading
+      <PanelPageHeading
         title="Auditoría"
         description="Registro de operaciones administrativas sensibles: miembros removidos, pagos de inscripción y de arbitraje confirmados."
       />
 
-      {(logs ?? []).length === 0 ? (
-        <EmptyState>Sin operaciones registradas todavía.</EmptyState>
+      {groups.size === 0 ? (
+        <EmptyVoid title="Sin operaciones registradas todavía" />
       ) : (
-        <Panel className="p-0">
-          <ul className="divide-y divide-zinc-100">
-            {(logs ?? []).map((log) => {
-              const author = log.profiles as unknown as AuthorRef;
-              return (
-                <li key={log.id} className="px-5 py-3 text-sm">
-                  <p className="text-zinc-800">{log.summary}</p>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    {new Date(log.created_at).toLocaleString("es-MX")} —{" "}
-                    {author?.full_name ?? "Sistema"}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
+        <div className="flex flex-col gap-6">
+          {Array.from(groups.entries()).map(([day, entries]) => (
+            <section key={day} className="flex flex-col gap-3">
+              <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] uppercase">{day}</h2>
+              <PanelCard className="p-0">
+                <ul className="divide-y divide-zinc-200">
+                  {entries.map((log, index) => (
+                    <li key={index} className="px-6 py-3">
+                      <p>{log.summary}</p>
+                      <p className="mt-1 text-zinc-600">
+                        {new Date(log.created_at).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}{" "}
+                        — {log.author}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </PanelCard>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );

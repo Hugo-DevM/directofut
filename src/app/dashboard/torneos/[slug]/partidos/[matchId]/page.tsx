@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { BackLink, EmptyState, Panel, Pill } from "@/components/dashboard/ui";
+import { BackLink } from "@/components/dashboard/ui";
+import { EmptyVoid, PanelCard } from "@/components/panel/layout";
+import { StatusPill } from "@/components/panel/status-pill";
 import { createClient } from "@/lib/supabase/server";
 
 import { AddCardForm } from "./add-card-form";
@@ -229,7 +231,7 @@ export default async function MatchResultPage({
         <p className="text-sm text-[#d9eadf]">{tournament.name}</p>
       </div>
 
-      <Panel>
+      <PanelCard>
         <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Marcador
         </h2>
@@ -243,14 +245,14 @@ export default async function MatchResultPage({
             awayScore={match.away_score}
           />
         </div>
-      </Panel>
+      </PanelCard>
 
-      <Panel className="flex flex-col gap-3">
+      <PanelCard className="flex flex-col gap-3">
         <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Goles
         </h2>
         {(goals ?? []).length === 0 ? (
-          <EmptyState>Sin goles registrados todavía.</EmptyState>
+          <EmptyVoid title="Sin goles registrados todavía" />
         ) : (
           <ul className="flex flex-col gap-2">
             {(goals ?? []).map((goal) => {
@@ -280,14 +282,14 @@ export default async function MatchResultPage({
           teamOptions={teamOptions}
           playersByRegistration={Object.fromEntries(playersByRegistration)}
         />
-      </Panel>
+      </PanelCard>
 
-      <Panel className="flex flex-col gap-3">
+      <PanelCard className="flex flex-col gap-3">
         <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
           Tarjetas
         </h2>
         {(cards ?? []).length === 0 ? (
-          <EmptyState>Sin tarjetas registradas todavía.</EmptyState>
+          <EmptyVoid title="Sin tarjetas registradas todavía" />
         ) : (
           <ul className="flex flex-col gap-2">
             {(cards ?? []).map((card) => {
@@ -298,9 +300,9 @@ export default async function MatchResultPage({
                   className="flex items-center justify-between rounded-xl border border-zinc-200 px-4 py-2 text-sm"
                 >
                   <span className="flex items-center gap-2">
-                    <Pill tone={card.card_type === "roja" ? "red" : "amber"}>
+                    <StatusPill tone={card.card_type === "roja" ? "red" : "amber"}>
                       {card.card_type === "roja" ? "Roja" : "Amarilla"}
-                    </Pill>
+                    </StatusPill>
                     <span className="font-semibold text-forest">
                       {teamNameByRegistrationId.get(card.team_registration_id)}
                     </span>{" "}
@@ -320,7 +322,7 @@ export default async function MatchResultPage({
           teamOptions={teamOptions}
           playersByRegistration={Object.fromEntries(playersByRegistration)}
         />
-      </Panel>
+      </PanelCard>
 
       <section className="flex flex-col gap-4">
         <h2 className="font-display text-lg font-extrabold tracking-[-0.01em] text-forest uppercase">
@@ -332,12 +334,12 @@ export default async function MatchResultPage({
           const paid = payments.reduce((sum, p) => sum + Number(p.amount), 0);
 
           return (
-            <Panel key={team.id} className="flex flex-col gap-3">
+            <PanelCard key={team.id} className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-forest">{team.label}</span>
                 {fee ? (
                   <span className="flex items-center gap-2 text-xs">
-                    <Pill>{FEE_STATUS_LABELS[fee.status] ?? fee.status}</Pill>
+                    <StatusPill>{FEE_STATUS_LABELS[fee.status] ?? fee.status}</StatusPill>
                     <span className="font-mono text-zinc-600">
                       ${paid.toFixed(2)} / ${Number(fee.amount).toFixed(2)}
                     </span>
@@ -414,12 +416,12 @@ export default async function MatchResultPage({
                   ) : null}
                 </>
               )}
-            </Panel>
+            </PanelCard>
           );
         })}
       </section>
 
-      <Panel>
+      <PanelCard>
         <details>
           <summary className="cursor-pointer text-sm font-semibold text-forest">
             Historial de cambios
@@ -443,7 +445,7 @@ export default async function MatchResultPage({
             </ul>
           )}
         </details>
-      </Panel>
+      </PanelCard>
     </div>
   );
 }

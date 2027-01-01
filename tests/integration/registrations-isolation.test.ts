@@ -38,7 +38,7 @@ async function createOpenTournament(organizationId: string, createdBy: string) {
 }
 
 describe("Aislamiento de inscripciones entre capitanes", () => {
-  it("un capitán no puede ver ni modificar la inscripción de otro equipo", async () => {
+  it("un capitán no puede modificar la inscripción de otro equipo, aunque la vea (torneo publicado)", async () => {
     const admin = adminClient();
 
     const owner = await createSignedInTestUser("owner-reg");
@@ -71,12 +71,18 @@ describe("Aislamiento de inscripciones entre capitanes", () => {
     const captain2 = await createSignedInTestUser("captain-reg-2");
     createdUserIds.push(captain2.userId);
 
+    // El torneo no está en 'borrador': quién está inscrito es información
+    // pública desde 0005_public_directory.sql/0008_match_results.sql
+    // (ampliada a cualquier sesión, no solo visitantes, en
+    // 0020_public_policies_include_authenticated.sql) — cualquiera puede
+    // verlo, igual que en /torneos/[slug]. El límite real es que captain2
+    // no puede MODIFICAR la inscripción de captain1.
     const { data: seenByCaptain2, error: seenError } = await captain2.client
       .from("team_tournament_registrations")
       .select("id")
       .eq("id", registration!.id);
     expect(seenError).toBeNull();
-    expect(seenByCaptain2).toEqual([]);
+    expect(seenByCaptain2).toEqual([{ id: registration!.id }]);
 
     await captain2.client
       .from("team_tournament_registrations")
@@ -93,7 +99,7 @@ describe("Aislamiento de inscripciones entre capitanes", () => {
 });
 
 describe("Visibilidad del nombre de equipo para la organización que lo recibe", () => {
-  it("una organización ve el nombre del equipo inscrito, pero no el de un equipo sin relación con ella", async () => {
+  it("una organización ve el nombre del equipo inscrito; un equipo sin ninguna inscripción pública sigue sin verse", async () => {
     const admin = adminClient();
 
     const owner = await createSignedInTestUser("owner-reg-teamvis");
@@ -132,13 +138,32 @@ describe("Visibilidad del nombre de equipo para la organización que lo recibe",
       | null;
     expect(ownerSeesTeam?.name).toBe(team!.name);
 
+    // El equipo inscrito a un torneo publicado es ahora público para
+    // cualquier sesión (0020_public_policies_include_authenticated.sql) —
+    // mismo dato que ya se veía sin sesión en /torneos/[slug]. Lo que
+    // sigue siendo privado es un equipo que no tiene ninguna inscripción
+    // en un torneo publicado (p. ej. todavía no se ha inscrito a nada).
     const otherCaptain = await createSignedInTestUser("captain-reg-teamvis-2");
     createdUserIds.push(otherCaptain.userId);
     const { data: seenByUnrelatedCaptain } = await otherCaptain.client
       .from("teams")
       .select("id")
       .eq("id", team!.id);
-    expect(seenByUnrelatedCaptain).toEqual([]);
+    expect(seenByUnrelatedCaptain).toEqual([{ id: team!.id }]);
+
+    const { data: unregisteredTeam } = await admin
+      .from("teams")
+      .insert({
+        name: `Equipo Sin Torneo ${Date.now()}`,
+        captain_id: otherCaptain.userId,
+      })
+      .select("id")
+      .single();
+    const { data: seenUnregisteredTeam } = await captain.client
+      .from("teams")
+      .select("id")
+      .eq("id", unregisteredTeam!.id);
+    expect(seenUnregisteredTeam).toEqual([]);
   });
 });
 

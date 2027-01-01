@@ -32,7 +32,7 @@ afterEach(async () => {
 });
 
 describe("RF-008: aislamiento entre organizaciones", () => {
-  it("una organización no puede leer ni listar la fila de otra", async () => {
+  it("una organización no puede editar la fila de otra ni ver su membresía, aunque el perfil público sí se vea", async () => {
     const owner = await createSignedInTestUser("owner-a");
     createdUserIds.push(owner.userId);
     const { data: orgA } = await owner.client.rpc(
@@ -49,12 +49,40 @@ describe("RF-008: aislamiento entre organizaciones", () => {
     );
     createdOrgIds.push(orgB!.id);
 
+    // `organizations` es el perfil público de la organización (RF-007:
+    // nombre/descripción/contacto) — desde 0020_public_policies_include_authenticated
+    // cualquier sesión lo lee, igual que ya podía hacerlo un visitante sin
+    // sesión. El límite real entre organizaciones es que B no puede
+    // EDITAR la fila de A ni ver su membresía, no que no pueda leer su
+    // perfil público.
     const { data: seenOrgA, error: seenOrgAError } = await ownerB.client
       .from("organizations")
       .select("id, name")
       .eq("id", orgA!.id);
     expect(seenOrgAError).toBeNull();
-    expect(seenOrgA).toEqual([]);
+    expect(seenOrgA).toEqual([{ id: orgA!.id, name: orgA!.name }]);
+
+    // Un UPDATE bloqueado por RLS no da error en PostgREST — simplemente no
+    // afecta ninguna fila (USING la excluye); se confirma consultando con
+    // el cliente admin, mismo patrón que el resto de las pruebas de esta
+    // suite (p. ej. "un referee no puede aprobar/rechazar inscripciones").
+    await ownerB.client
+      .from("organizations")
+      .update({ name: "Secuestrada" })
+      .eq("id", orgA!.id);
+
+    const { data: afterUpdateAttempt } = await adminClient()
+      .from("organizations")
+      .select("name")
+      .eq("id", orgA!.id)
+      .single();
+    expect(afterUpdateAttempt?.name).toBe(orgA!.name);
+
+    const { data: membershipsOfAAsSeenByB } = await ownerB.client
+      .from("organization_members")
+      .select("organization_id")
+      .eq("organization_id", orgA!.id);
+    expect(membershipsOfAAsSeenByB).toEqual([]);
 
     const { data: membershipsOfB } = await ownerB.client
       .from("organization_members")
